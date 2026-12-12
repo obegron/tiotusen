@@ -484,6 +484,7 @@
     constructor(net, opts = {}) {
       this.net = net;
       this.temperature = opts.temperature || 0;
+      this.skipDominated = opts.skipDominated || false;
       this.roll_bonus = opts.roll_bonus || 0;
       this.rng = new Rng(opts.seed);
     }
@@ -493,12 +494,21 @@
         const v = evalJobs(this.net, [{ bank: [base, base.scores[0] + base.pot] }, { roll: { ...base, bonus: 0 } }]);
         return [[BONUS_BANK_ACTION, v[0]], [BONUS_ROLL_ACTION, v[1]]];
       }
-      const rolls = [], banks = [];
+      let rolls = [], banks = [];
       for (const a of g.legalActions()) {
         const s = a >> 1;
         let left = g.dice_remaining - SEL_DICE[s];
         if (left === 0) left = NUM_DICE;
         (a & 1 ? rolls : banks).push([a, SEL_SCORE[s], left]);
+      }
+      // Each roll with the same dice count has identical odds. Banks end
+      // the turn regardless of how many dice were kept.
+      if (this.skipDominated) {
+        const best = new Map();
+        for (const [, score, left] of rolls) best.set(left, Math.max(best.get(left) || 0, score));
+        const bankMax = Math.max(...banks.map(([, score]) => score));
+        rolls = rolls.filter(([, score, left]) => score === best.get(left));
+        banks = banks.filter(([, score]) => score === bankMax);
       }
       const actions = rolls.concat(banks);
       const jobs = rolls.map(([, add, left]) => ({ roll: { ...base, pot: base.pot + add, ndice: left } }))
@@ -602,7 +612,7 @@
     { id: "tio", accent: "#c9a227", name: "Tio", title: "The Champion", strength: 5, kind: "value", source: "v31_champion",
       blurb: "Weighs every keep-or-bank decision by its true winning chance. Rarely makes a mistake.",
       style: "Precise, adapts risk to the scoreboard", model: "V31 afterstate value network (TD-learned, exact dice expectations)" },
-    { id: "marta", accent: "#3d6fb4", name: "Märta", title: "The Professor", strength: 4, kind: "value", source: "v31_champion", temperature: 0.01,
+    { id: "marta", accent: "#3d6fb4", name: "Märta", title: "The Professor", strength: 4, kind: "value", source: "v31_champion", temperature: 0.01, skipDominated: true,
       blurb: "Studied under Tio and knows the numbers, but trusts her gut now and then. Strong and a little unpredictable.",
       style: "Thoughtful, occasionally whimsical", model: "V31 champion network, moves sampled at temperature 0.01" },
     { id: "sixten", accent: "#c8642c", name: "Sixten", title: "The Veteran", strength: 2, kind: "masked", source: "sixten",
@@ -649,7 +659,7 @@
   }
   async function createBot(pid, seed) {
     const p = personaById(pid);
-    if (p.kind === "value") return new ValueAgent(await loadModel("value", p.source), { temperature: p.temperature, roll_bonus: p.roll_bonus, seed });
+    if (p.kind === "value") return new ValueAgent(await loadModel("value", p.source), { temperature: p.temperature, skipDominated: p.skipDominated, roll_bonus: p.roll_bonus, seed });
     if (p.kind === "masked") return new MaskedPPOBot(await loadModel("ppo", p.source));
     if (p.kind === "legacy") return new LegacyPPOBot(await loadModel("ppo", p.source));
     if (p.kind === "rule") return { chooseAction: (g) => RULES[p.source].chooseAction(g) };

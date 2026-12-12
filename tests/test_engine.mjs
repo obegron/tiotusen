@@ -21,6 +21,28 @@ const cases = JSON.parse(readFileSync(join(here, "testcases.json")));
 const bots = {};
 for (const p of ["tio", "lillan", "sixten", "gambler", "farmor"]) bots[p] = await createBot(p, 0);
 
+// Märta samples different risks, but never sacrifices points for the same roll.
+const marta = await createBot("marta", 42);
+const choice = new DuelGame(1, 2);
+choice.dice = [1, 6, 2, 2, 3, 4];
+const options = () => marta.evaluateMoves(choice).map(([a]) =>
+  SELECTIONS[a >> 1].join("") + (a & 1 ? "R" : "B")).sort().join(",");
+check(options() === "100000R,100001R", "Märta should keep the one or both before entry");
+choice.entered[0] = true;
+choice.scores[0] = 1200;
+choice.has_bonus = false;
+check(options() === "100000R,100001B,100001R", "Märta should bank both or choose between two rolls");
+choice.dice = [1, 1, 1, 6, 6, 6];
+check(options() === "100000R,200000R,300000R,300001R,300002R,300003B,300003R",
+  "Märta should compare triples by score and keep hot dice available");
+check(bots.tio.evaluateMoves(choice).length === choice.legalActions().length, "Tio still evaluates every move");
+choice.bonus_pending = true;
+choice.entered[0] = false;
+choice.has_bonus = true;
+choice.pot = 1100;
+choice.dice = [2, 2, 3, 3, 4, 4];
+check(marta.evaluateMoves(choice).length === 2, "Märta can still use a bonus or bank the pot");
+
 // A single six used to outrank three ones at larger tables. Allow either
 // banking or rolling, with or without the six, but keep the triple.
 for (let seats = 2; seats <= 6; seats++) {
