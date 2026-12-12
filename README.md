@@ -1,10 +1,10 @@
 # TioTusen
 
-An offline Android dice game for one human and up to five computer opponents.
+A dice game for one human and up to five computer opponents.
 Race to 10,000 points, bank at least 1,000 to get on the board, and decide
 when to risk your pot for another roll. Games and table records stay on the device.
 
-[Download the latest release APK](https://github.com/obegron/tiotusen/releases/latest)
+**[Play in your browser](https://obegron.github.io/tiotusen/)** (including iPhone) or [download the Android APK](https://github.com/obegron/tiotusen/releases/latest).
 
 <img src="docs/gameplay.png" width="360" alt="A turn against Tio and Sixten with three fours selected for 400 points">
 
@@ -34,20 +34,4 @@ node tests/test_engine.mjs
 
 ## Releases
 
-For updates, install the signed `tiotusen-main` artifact from the latest
-[successful main build](https://github.com/obegron/tiotusen/actions/workflows/release.yml?query=branch%3Amain)
-or a newer tagged release. Both use the same TioTusen key. Pull requests
-only run tests and check that the APK builds.
-Pushing a tag like `v1.0.1` builds a release with the tag as the version name.
-The Android version code is the workflow run number plus one. Publish tags in
-order and keep the workflow run counter when changing the pipeline.
-
-The signing job signs package `se.tiotusen.app`, verifies its certificate,
-and uploads the signed APK. Tags also publish it on GitHub Releases. Configure the repository's Actions
-settings before the first release.
-
-- Secret `TIOTUSEN_RELEASE_KEYSTORE_BASE64` holds the base64-encoded keystore with one signing key.
-- Secret `TIOTUSEN_RELEASE_STORE_PASSWORD` unlocks both the store and key.
-- The workflow pins the original TioTusen certificate fingerprint. A missing or mismatched key fails the build.
-
-Keep an independent backup of the signing key. Never commit it or its password.
+Tagged releases publish a signed APK on [GitHub Releases](https://github.com/obegron/tiotusen/releases). Changes to `web/` on `main` deploy automatically to GitHub Pages.
