@@ -34,17 +34,20 @@ node tests/test_engine.mjs
 
 ## Releases
 
-Main branch pushes and pull requests build a debug APK under Actions.
+For updates, install the signed `tiotusen-main` artifact from the latest
+[successful main build](https://github.com/obegron/tiotusen/actions/workflows/release.yml?query=branch%3Amain)
+or a newer tagged release. Both use the same TioTusen key. Pull requests
+only run tests and check that the APK builds.
 Pushing a tag like `v1.0.1` builds a release with the tag as the version name.
 The Android version code is the workflow run number plus one. Publish tags in
 order and keep the workflow run counter when changing the pipeline.
 
-The release job signs package `se.tiotusen.app`, verifies its certificate,
-then publishes the APK on GitHub Releases. Configure the repository's Actions
+The signing job signs package `se.tiotusen.app`, verifies its certificate,
+and uploads the signed APK. Tags also publish it on GitHub Releases. Configure the repository's Actions
 settings before the first release.
 
 - Secret `TIOTUSEN_RELEASE_KEYSTORE_BASE64` holds the base64-encoded keystore with one signing key.
 - Secret `TIOTUSEN_RELEASE_STORE_PASSWORD` unlocks both the store and key.
-- Variable `TIOTUSEN_RELEASE_CERT_SHA256` holds the lowercase SHA-256 fingerprint of the trusted certificate without colons.
+- The workflow pins the original TioTusen certificate fingerprint. A missing or mismatched key fails the build.
 
 Keep an independent backup of the signing key. Never commit it or its password.

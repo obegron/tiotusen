@@ -30,34 +30,26 @@ jobs:
           node tests/test_engine.mjs
       - name: Install Android tools
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"'
-      - name: Build debug APK
-        if: "!startsWith(github.ref, 'refs/tags/')"
-        run: ./build.sh
-      - uses: actions/upload-artifact@v4
-        if: "!startsWith(github.ref, 'refs/tags/')"
-        with:
-          name: tiotusen-debug
-          path: build/tiotusen-debug.apk
-          if-no-files-found: error
-      - name: Build release APK
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Build APK
         run: |
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          VERSION_NAME="${GITHUB_REF_NAME#v}" VERSION_CODE=$((GITHUB_RUN_NUMBER + 1)) ./build.sh unsigned
+          version="main-$GITHUB_RUN_NUMBER"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          VERSION_NAME="$version" VERSION_CODE=$((GITHUB_RUN_NUMBER + 1)) ./build.sh unsigned
       - uses: actions/upload-artifact@v4
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         with:
           name: unsigned
           path: build/tiotusen-unsigned.apk
           if-no-files-found: error
           retention-days: 1
 
-  release:
+  sign:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/')
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -66,7 +58,7 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.TIOTUSEN_RELEASE_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.TIOTUSEN_RELEASE_STORE_PASSWORD }}
-          EXPECTED_SHA256: ${{ vars.TIOTUSEN_RELEASE_CERT_SHA256 }}
+          EXPECTED_SHA256: 162c9784ad9f16df716b5f66021c3b00d7d0ef6ab099b9e1a89765f7e997b853
         run: |
           set -euo pipefail
           : "${KEYSTORE_BASE64:?Missing signing key}" "${STORE_PASSWORD:?Missing password}" "${EXPECTED_SHA256:?Missing certificate fingerprint}"
@@ -79,6 +71,22 @@ jobs:
           "$signer" verify --verbose "$apk"
           actual=$("$signer" verify --print-certs "$apk" | sed -nE 's/^.*certificate SHA-256 digest: ([0-9a-f]+)$/\1/p')
           test "$actual" = "$EXPECTED_SHA256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tiotusen-${{ github.ref_name }}
+          path: tiotusen-${{ github.ref_name }}.apk
+          if-no-files-found: error
+
+  release:
+    needs: sign
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tiotusen-${{ github.ref_name }}
       - name: Publish signed APK
         env:
           GH_TOKEN: ${{ github.token }}
