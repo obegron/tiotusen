@@ -4,7 +4,7 @@ A dice game for one human and up to five computer opponents.
 Race to 10,000 points, bank at least 1,000 to get on the board, and decide
 when to risk your pot for another roll. Games and table records stay on the device.
 
-**[Play in your browser](https://obegron.github.io/tiotusen/)** (including iPhone) or [download the Android APK](https://github.com/obegron/tiotusen/releases/latest).
+**[Play on the web](https://obegron.github.io/tiotusen/)** or [download the Android APK](https://github.com/obegron/tiotusen/releases/latest).
 
 <img src="docs/gameplay.png" width="360" alt="A turn against Tio and Sixten with three fours selected for 400 points">
 
