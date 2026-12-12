@@ -1,0 +1,85 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test records and offline game
+        run: |
+          node tests/test_records.mjs
+          node tests/test_engine.mjs
+      - name: Install Android tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"'
+      - name: Build debug APK
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        with:
+          name: tiotusen-debug
+          path: build/tiotusen-debug.apk
+          if-no-files-found: error
+      - name: Build release APK
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          VERSION_NAME="${GITHUB_REF_NAME#v}" VERSION_CODE=$((GITHUB_RUN_NUMBER + 1)) ./build.sh unsigned
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: unsigned
+          path: build/tiotusen-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned
+      - name: Sign and verify certificate
+        env:
+          KEYSTORE_BASE64: ${{ secrets.TIOTUSEN_RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.TIOTUSEN_RELEASE_STORE_PASSWORD }}
+          EXPECTED_SHA256: ${{ vars.TIOTUSEN_RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?Missing signing key}" "${STORE_PASSWORD:?Missing password}" "${EXPECTED_SHA256:?Missing certificate fingerprint}"
+          signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          key=$(mktemp "$RUNNER_TEMP/tiotusen.XXXXXXXX")
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key"
+          apk="tiotusen-$GITHUB_REF_NAME.apk"
+          "$signer" sign --ks "$key" --ks-pass env:STORE_PASSWORD --key-pass env:STORE_PASSWORD --out "$apk" tiotusen-unsigned.apk
+          "$signer" verify --verbose "$apk"
+          actual=$("$signer" verify --print-certs "$apk" | sed -nE 's/^.*certificate SHA-256 digest: ([0-9a-f]+)$/\1/p')
+          test "$actual" = "$EXPECTED_SHA256"
+      - name: Publish signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "tiotusen-$GITHUB_REF_NAME.apk" --verify-tag --generate-notes --repo "$GITHUB_REPOSITORY"

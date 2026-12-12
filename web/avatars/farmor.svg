@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Farmor, a knitting grandmother sheep with glasses">
+  <defs><clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="128" height="128" fill="#4a2f40"/>
+    <circle cx="64" cy="76" r="54" fill="#5a3a4e"/>
+    <circle cx="64" cy="76" r="40" fill="#69455b"/>
+    <!-- woolly body + shawl -->
+    <g fill="#f3eee6">
+      <circle cx="30" cy="122" r="18"/><circle cx="50" cy="116" r="18"/><circle cx="78" cy="116" r="18"/><circle cx="98" cy="122" r="18"/>
+    </g>
+    <path d="M30 108 Q64 128 98 108 L104 128 H24 Z" fill="#a0607e"/>
+    <path d="M36 112 L42 120 L48 112 L54 120 L60 112 L66 120 L72 112 L78 120 L84 112 L90 120" stroke="#c98aa6" stroke-width="2" fill="none"/>
+    <!-- ears -->
+    <ellipse cx="34" cy="72" rx="12" ry="6" fill="#5c4a44" transform="rotate(20 34 72)"/>
+    <ellipse cx="94" cy="72" rx="12" ry="6" fill="#5c4a44" transform="rotate(-20 94 72)"/>
+    <ellipse cx="35" cy="72" rx="7" ry="3" fill="#d79aa8" transform="rotate(20 35 72)"/>
+    <ellipse cx="93" cy="72" rx="7" ry="3" fill="#d79aa8" transform="rotate(-20 93 72)"/>
+    <!-- face -->
+    <ellipse cx="64" cy="76" rx="23" ry="28" fill="#5c4a44"/>
+    <!-- woolly hair + bun -->
+    <g fill="#f3eee6">
+      <circle cx="64" cy="26" r="11"/>
+      <circle cx="46" cy="52" r="11"/><circle cx="56" cy="44" r="11"/><circle cx="72" cy="44" r="11"/><circle cx="82" cy="52" r="11"/><circle cx="64" cy="46" r="10"/>
+    </g>
+    <circle cx="64" cy="26" r="11" fill="none" stroke="#ddd5c8" stroke-width="1.5"/>
+    <path d="M56 22 Q64 18 72 22" stroke="#ddd5c8" stroke-width="1.5" fill="none"/>
+    <!-- glasses + kind eyes -->
+    <path d="M51 74 Q54 71 57 74 M71 74 Q74 71 77 74" stroke="#f3eee6" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <circle cx="54" cy="74" r="9.5" fill="#ffffff" fill-opacity=".14" stroke="#e3b84b" stroke-width="2.5"/>
+    <circle cx="74" cy="74" r="9.5" fill="#ffffff" fill-opacity=".14" stroke="#e3b84b" stroke-width="2.5"/>
+    <path d="M63.5 73 Q64 71 64.5 73" stroke="#e3b84b" stroke-width="2.5" fill="none"/>
+    <path d="M44.5 73 L40 70 M83.5 73 L88 70" stroke="#e3b84b" stroke-width="2"/>
+    <ellipse cx="50" cy="86" rx="4.5" ry="2.5" fill="#d77a92" opacity=".5"/>
+    <ellipse cx="78" cy="86" rx="4.5" ry="2.5" fill="#d77a92" opacity=".5"/>
+    <path d="M60 90 Q64 93 68 90 M64 92 V96 M59 99 Q64 102 69 99" stroke="#f3eee6" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- knitting -->
+    <path d="M78 128 L112 92" stroke="#c9a46a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M90 128 L120 100" stroke="#c9a46a" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="112" cy="92" r="2.6" fill="#a0607e"/>
+    <circle cx="120" cy="100" r="2.6" fill="#a0607e"/>
+    <circle cx="106" cy="118" r="10" fill="#e07a9a"/>
+    <path d="M98 114 Q106 110 114 116 M97 120 Q106 116 115 122 M102 109 Q110 116 108 127" stroke="#c45d7f" stroke-width="1.6" fill="none"/>
+  </g>
+</svg>

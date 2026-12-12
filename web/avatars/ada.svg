@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Ada, a friendly robot with a speech bubble">
+  <defs><clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="128" height="128" fill="#16302f"/>
+    <circle cx="64" cy="78" r="54" fill="#1f4644"/>
+    <!-- circuit traces -->
+    <path d="M0 96 H18 L26 88 H40 M128 92 H110 L102 84 H90" stroke="#3fa7a0" stroke-width="2" fill="none" opacity=".5"/>
+    <circle cx="40" cy="88" r="2.5" fill="#3fa7a0" opacity=".7"/><circle cx="90" cy="84" r="2.5" fill="#3fa7a0" opacity=".7"/>
+    <!-- body -->
+    <path d="M24 128 Q26 102 64 100 Q102 102 104 128 Z" fill="#7d8e96"/>
+    <rect x="50" y="108" width="28" height="12" rx="3" fill="#2a3a40"/>
+    <circle cx="57" cy="114" r="2.5" fill="#3fa7a0"/><circle cx="64" cy="114" r="2.5" fill="#f2c14e"/><circle cx="71" cy="114" r="2.5" fill="#e0675a"/>
+    <!-- neck -->
+    <rect x="56" y="92" width="16" height="10" fill="#5d6c73"/>
+    <!-- antenna -->
+    <path d="M64 30 V18" stroke="#9fb0b8" stroke-width="3"/>
+    <circle cx="64" cy="15" r="5" fill="#3fa7a0"/>
+    <circle cx="62.5" cy="13.5" r="1.6" fill="#fff" opacity=".8"/>
+    <!-- head -->
+    <rect x="32" y="30" width="64" height="62" rx="16" fill="#c9d4d8"/>
+    <rect x="26" y="50" width="8" height="20" rx="3" fill="#9fb0b8"/>
+    <rect x="94" y="50" width="8" height="20" rx="3" fill="#9fb0b8"/>
+    <!-- visor -->
+    <rect x="39" y="44" width="50" height="28" rx="12" fill="#14282a"/>
+    <!-- eyes -->
+    <ellipse cx="53" cy="58" rx="6" ry="7" fill="#5fe3d6"/>
+    <ellipse cx="75" cy="58" rx="6" ry="7" fill="#5fe3d6"/>
+    <circle cx="55" cy="55" r="2" fill="#fff"/><circle cx="77" cy="55" r="2" fill="#fff"/>
+    <!-- mouth -->
+    <path d="M52 82 Q64 88 76 82" stroke="#2a3a40" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- cheeks -->
+    <circle cx="42" cy="80" r="3.5" fill="#e88b9a" opacity=".6"/><circle cx="86" cy="80" r="3.5" fill="#e88b9a" opacity=".6"/>
+    <!-- speech bubble -->
+    <path d="M90 8 H120 Q126 8 126 14 V28 Q126 34 120 34 H104 L96 41 L98 34 H90 Q84 34 84 28 V14 Q84 8 90 8 Z" fill="#fdfbf5"/>
+    <circle cx="96" cy="21" r="2.6" fill="#1f4644"/><circle cx="105" cy="21" r="2.6" fill="#1f4644"/><circle cx="114" cy="21" r="2.6" fill="#1f4644"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+/* Phone tweaks on top of play/static/style.css (Android app build only). */
+html { -webkit-tap-highlight-color: transparent; }
+body { overscroll-behavior: none; }
+
+/* Touch screens: no keyboard shortcut hints. */
+@media (hover: none) {
+  kbd { display: none; }
+}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Gunnar, a gambling raccoon in sunglasses">
+  <defs><clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="128" height="128" fill="#4f1a20"/>
+    <circle cx="64" cy="76" r="54" fill="#64222a"/>
+    <circle cx="64" cy="76" r="40" fill="#782a33"/>
+    <!-- jacket, red shirt, chain -->
+    <ellipse cx="64" cy="134" rx="50" ry="34" fill="#26262c"/>
+    <path d="M46 104 L64 126 L82 104 Z" fill="#c8323c"/>
+    <path d="M46 104 L56 128 L40 110 Z M82 104 L72 128 L88 110 Z" fill="#3a3a42"/>
+    <path d="M52 110 Q64 124 76 110" stroke="#e3b84b" stroke-width="2.2" fill="none"/>
+    <!-- ears -->
+    <circle cx="32" cy="44" r="12" fill="#8e9097"/>
+    <circle cx="96" cy="44" r="12" fill="#8e9097"/>
+    <circle cx="32" cy="45" r="6.5" fill="#46464d"/>
+    <circle cx="96" cy="45" r="6.5" fill="#46464d"/>
+    <!-- head -->
+    <ellipse cx="64" cy="72" rx="38" ry="32" fill="#8e9097"/>
+    <path d="M56 42 Q64 30 72 42 Q70 52 64 56 Q58 52 56 42 Z" fill="#eeeae4"/>
+    <path d="M58 40 Q62 30 74 34 Q66 34 64 42 Z" fill="#46464d"/>
+    <path d="M28 70 Q40 58 64 64 Q88 58 100 70 Q96 84 82 84 Q72 80 64 76 Q56 80 46 84 Q32 84 28 70 Z" fill="#2b2b30"/>
+    <ellipse cx="64" cy="88" rx="20" ry="15" fill="#eeeae4"/>
+    <!-- sunglasses -->
+    <path d="M36 66 H60 Q60 82 48 82 Q36 82 36 66 Z" fill="#111"/>
+    <path d="M68 66 H92 Q92 82 80 82 Q68 82 68 66 Z" fill="#111"/>
+    <path d="M34 66 H94 M60 67 Q64 64 68 67" stroke="#e3b84b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M40 70 L46 70 M72 70 L78 70" stroke="#7a8796" stroke-width="2.6" stroke-linecap="round"/>
+    <ellipse cx="64" cy="84" rx="6" ry="4.2" fill="#222"/>
+    <!-- smirk + toothpick -->
+    <path d="M56 94 Q64 98 74 92" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M71 93 L96 84" stroke="#e6c48a" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- dice -->
+    <g transform="rotate(-18 22 100)">
+      <rect x="10" y="88" width="24" height="24" rx="5" fill="#fbf6ea" stroke="#d8ccb0" stroke-width="1.5"/>
+      <circle cx="16" cy="94" r="2.4" fill="#1d2321"/><circle cx="22" cy="100" r="2.4" fill="#1d2321"/><circle cx="28" cy="106" r="2.4" fill="#1d2321"/>
+    </g>
+    <g transform="rotate(16 108 108)">
+      <rect x="97" y="97" width="22" height="22" rx="5" fill="#fbf6ea" stroke="#d8ccb0" stroke-width="1.5"/>
+      <circle cx="108" cy="108" r="3.4" fill="#d2493e"/>
+    </g>
+  </g>
+</svg>

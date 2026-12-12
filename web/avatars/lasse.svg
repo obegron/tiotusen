@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Lasse, a daredevil hare in aviator goggles holding a die">
+  <defs><clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="128" height="128" fill="#2a1f3d"/>
+    <circle cx="64" cy="78" r="54" fill="#3b2b5a"/>
+    <!-- speed streaks -->
+    <path d="M6 30 H34 M2 42 H26 M100 26 H124 M106 38 H128" stroke="#8e5bd0" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    <!-- body: leather jacket + flying scarf -->
+    <path d="M16 128 Q20 98 64 96 Q108 98 112 128 Z" fill="#5a3a24"/>
+    <path d="M64 98 L58 128 M64 98 L70 128" stroke="#3f2818" stroke-width="3"/>
+    <path d="M44 98 Q64 108 84 98 L86 104 Q64 114 42 104 Z" fill="#8e5bd0"/>
+    <path d="M84 102 Q100 106 112 96 L114 104 Q100 114 86 108 Z" fill="#a679e0"/>
+    <!-- ears -->
+    <path d="M46 52 Q34 14 44 6 Q56 14 56 50 Z" fill="#c9b49a"/>
+    <path d="M47 46 Q40 20 45 12 Q52 20 52 46 Z" fill="#e8b9b0"/>
+    <path d="M82 50 Q96 18 90 8 Q76 14 72 50 Z" fill="#c9b49a"/>
+    <path d="M80 46 Q90 22 88 14 Q80 20 76 46 Z" fill="#e8b9b0"/>
+    <!-- head -->
+    <ellipse cx="64" cy="72" rx="28" ry="27" fill="#d8c4a8"/>
+    <ellipse cx="64" cy="86" rx="14" ry="10" fill="#f1e6d6"/>
+    <!-- goggles pushed up on forehead -->
+    <path d="M37 56 Q64 46 91 56" stroke="#3a2a1e" stroke-width="5" fill="none"/>
+    <circle cx="52" cy="54" r="8" fill="#7fd0e6" stroke="#b08a3a" stroke-width="3"/>
+    <circle cx="76" cy="54" r="8" fill="#7fd0e6" stroke="#b08a3a" stroke-width="3"/>
+    <path d="M48 51 L53 49" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    <path d="M72 51 L77 49" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    <!-- confident eyes: one wink -->
+    <circle cx="54" cy="72" r="3.4" fill="#1b1b1f"/><circle cx="55" cy="71" r="1.1" fill="#fff"/>
+    <path d="M70 72 Q75 68 80 72" stroke="#1b1b1f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <!-- nose + grin -->
+    <path d="M60 80 L68 80 L64 85 Z" fill="#c4707a"/>
+    <path d="M55 89 Q64 97 73 89" stroke="#1b1b1f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <rect x="61" y="90" width="6" height="4" rx="1" fill="#fff"/>
+    <!-- whiskers -->
+    <path d="M42 84 L54 86 M42 90 L54 89 M86 84 L74 86 M86 90 L74 89" stroke="#8b7a64" stroke-width="1.4"/>
+    <!-- die held up -->
+    <rect x="92" y="70" width="22" height="22" rx="4" fill="#fdfbf5" stroke="#8e5bd0" stroke-width="2" transform="rotate(14 103 81)"/>
+    <g transform="rotate(14 103 81)" fill="#1b1b1f">
+      <circle cx="97" cy="75" r="2"/><circle cx="109" cy="75" r="2"/>
+      <circle cx="97" cy="81" r="2"/><circle cx="109" cy="81" r="2"/>
+      <circle cx="97" cy="87" r="2"/><circle cx="109" cy="87" r="2"/>
+    </g>
+    <ellipse cx="96" cy="94" rx="7" ry="5" fill="#d8c4a8"/>
+  </g>
+</svg>

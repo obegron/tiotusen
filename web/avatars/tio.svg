@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Tio, a crowned owl">
+  <defs><clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="128" height="128" fill="#1f3354"/>
+    <circle cx="64" cy="76" r="54" fill="#284270"/>
+    <circle cx="64" cy="76" r="40" fill="#2e4c80"/>
+    <!-- wings + body -->
+    <ellipse cx="28" cy="108" rx="16" ry="30" fill="#5f4c3a" transform="rotate(14 28 108)"/>
+    <ellipse cx="100" cy="108" rx="16" ry="30" fill="#5f4c3a" transform="rotate(-14 100 108)"/>
+    <ellipse cx="64" cy="108" rx="38" ry="36" fill="#7b6650"/>
+    <ellipse cx="64" cy="114" rx="24" ry="22" fill="#e8dcc2"/>
+    <g fill="none" stroke="#bda67f" stroke-width="2" stroke-linecap="round">
+      <path d="M52 104 l4 4 l4 -4 M64 104 l4 4 l4 -4 M58 114 l4 4 l4 -4 M70 114 l4 4 l4 -4 M46 114 l4 4 l4 -4"/>
+    </g>
+    <!-- head -->
+    <path d="M30 52 L34 28 L50 42 Z" fill="#6b5743"/>
+    <path d="M98 52 L94 28 L78 42 Z" fill="#6b5743"/>
+    <ellipse cx="64" cy="64" rx="36" ry="30" fill="#8a735b"/>
+    <circle cx="49" cy="65" r="16" fill="#efe4cb"/>
+    <circle cx="79" cy="65" r="16" fill="#efe4cb"/>
+    <!-- calm, half-lidded eyes -->
+    <circle cx="49" cy="66" r="9.5" fill="#f2b630"/>
+    <circle cx="79" cy="66" r="9.5" fill="#f2b630"/>
+    <circle cx="49" cy="68" r="4.6" fill="#1b1b1b"/>
+    <circle cx="79" cy="68" r="4.6" fill="#1b1b1b"/>
+    <circle cx="50.8" cy="66.6" r="1.5" fill="#fff"/>
+    <circle cx="80.8" cy="66.6" r="1.5" fill="#fff"/>
+    <path d="M39 65 A10 10 0 0 1 59 65 Z" fill="#d9caa6"/>
+    <path d="M69 65 A10 10 0 0 1 89 65 Z" fill="#d9caa6"/>
+    <path d="M39 65 H59 M69 65 H89" stroke="#7b6650" stroke-width="2" stroke-linecap="round"/>
+    <path d="M60 74 H68 L64 84 Z" fill="#e39a37"/>
+    <!-- crown -->
+    <path d="M44 40 L45 20 L54 29 L64 15 L74 29 L83 20 L84 40 Z" fill="#e8bd4f" stroke="#a87f1f" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="44" y="36" width="40" height="6" rx="2" fill="#c99a2a"/>
+    <circle cx="64" cy="15" r="3" fill="#d2493e"/>
+    <circle cx="45" cy="20" r="2.4" fill="#4f9de0"/>
+    <circle cx="83" cy="20" r="2.4" fill="#4f9de0"/>
+    <circle cx="64" cy="31" r="3" fill="#4f9de0"/>
+  </g>
+</svg>

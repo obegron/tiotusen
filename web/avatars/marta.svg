@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Märta, a professor badger with a mortarboard and chalk">
+  <defs><clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="128" height="128" fill="#1f3350"/>
+    <circle cx="64" cy="76" r="54" fill="#27406a"/>
+    <!-- chalkboard -->
+    <rect x="4" y="18" width="44" height="30" rx="3" fill="#2f5a46" stroke="#8a6a44" stroke-width="3"/>
+    <text x="9" y="31" font-family="Georgia,serif" font-size="9" fill="#e8f0e8">P=.62</text>
+    <text x="9" y="43" font-family="Georgia,serif" font-size="9" fill="#e8f0e8">Σ p·v</text>
+    <!-- body + cardigan -->
+    <path d="M18 128 Q22 98 64 96 Q106 98 110 128 Z" fill="#3d6fb4"/>
+    <path d="M64 96 L54 128 M64 96 L74 128" stroke="#2b5390" stroke-width="3"/>
+    <path d="M56 98 L64 112 L72 98 Z" fill="#f2efe6"/>
+    <circle cx="64" cy="117" r="2" fill="#f2c14e"/><circle cx="64" cy="124" r="2" fill="#f2c14e"/>
+    <!-- head: badger -->
+    <ellipse cx="64" cy="70" rx="30" ry="29" fill="#e9e6df"/>
+    <path d="M44 48 Q50 70 50 92 Q40 86 36 72 Q36 56 44 48 Z" fill="#2a2a2e"/>
+    <path d="M84 48 Q78 70 78 92 Q88 86 92 72 Q92 56 84 48 Z" fill="#2a2a2e"/>
+    <circle cx="38" cy="52" r="7" fill="#2a2a2e"/><circle cx="90" cy="52" r="7" fill="#2a2a2e"/>
+    <circle cx="38" cy="52" r="3.5" fill="#c9b8a8"/><circle cx="90" cy="52" r="3.5" fill="#c9b8a8"/>
+    <!-- eyes + half-moon glasses -->
+    <circle cx="53" cy="72" r="3.2" fill="#f2efe6"/><circle cx="75" cy="72" r="3.2" fill="#f2efe6"/>
+    <circle cx="53.6" cy="72.4" r="1.7" fill="#1b1b1f"/><circle cx="75.6" cy="72.4" r="1.7" fill="#1b1b1f"/>
+    <path d="M45 75 Q53 83 61 75 Z M67 75 Q75 83 83 75 Z" fill="#ffffff" fill-opacity=".18" stroke="#f2c14e" stroke-width="2"/>
+    <path d="M61 75 Q64 73 67 75" stroke="#f2c14e" stroke-width="2" fill="none"/>
+    <!-- nose + smile -->
+    <ellipse cx="64" cy="86" rx="5" ry="3.6" fill="#2a2a2e"/>
+    <path d="M58 92 Q64 96 70 92" stroke="#2a2a2e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- mortarboard -->
+    <path d="M64 30 L100 40 L64 50 L28 40 Z" fill="#16161a"/>
+    <path d="M44 45 L44 52 Q64 60 84 52 L84 45 L64 50 Z" fill="#232328"/>
+    <path d="M64 40 L96 44 L98 60" stroke="#f2c14e" stroke-width="2" fill="none"/>
+    <circle cx="98" cy="62" r="3.5" fill="#f2c14e"/>
+    <!-- chalk -->
+    <rect x="98" y="96" width="16" height="5" rx="2" fill="#f2efe6" transform="rotate(-35 106 98)"/>
+  </g>
+</svg>

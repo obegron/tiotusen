@@ -1,0 +1,90 @@
+// Compare the JS engine with the Python bots: node tests/test_engine.mjs
+// testcases.json contains reference moves and probabilities from the Python bots.
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const here = dirname(fileURLToPath(import.meta.url));
+await import(join(here, "..", "web", "engine.js"));
+const T = globalThis.TioLocal;
+T.setLoader(async (p, bin) => {
+  const buf = readFileSync(join(here, "..", "web", p));
+  return bin ? buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) : JSON.parse(buf.toString());
+});
+const { SELECTIONS, NUM_ACTIONS, DuelGame, createBot } = T._internal;
+
+let fail = 0;
+const check = (ok, msg) => { if (!ok) { fail++; console.log("FAIL", msg); } };
+check(NUM_ACTIONS === 228, `NUM_ACTIONS ${NUM_ACTIONS}`);
+
+const cases = JSON.parse(readFileSync(join(here, "testcases.json")));
+const bots = {};
+for (const p of ["tio", "lillan", "sixten", "gambler", "farmor"]) bots[p] = await createBot(p, 0);
+
+// A single six used to outrank three ones at larger tables. Allow either
+// banking or rolling, with or without the six, but keep the triple.
+for (let seats = 2; seats <= 6; seats++) {
+  for (const [entered, bonus] of [[false, true], [false, false], [true, false]]) {
+    for (const saved of [0, 2]) {
+      const g = new DuelGame(1, seats);
+      g.dice = [1, 1, 1, 6, 6, 6];
+      if (saved) {
+        g.saved.fill(true, 4);
+        g.pot = 100;
+      } else {
+        g.dice.splice(4, 2, 2, 3);
+      }
+      g.entered.fill(entered);
+      g.scores.fill(entered ? 2500 : 0);
+      g.has_bonus = bonus;
+      const keep = SELECTIONS[bots.lillan.chooseAction(g) >> 1];
+      check(keep[0] === 3, `Lillan dropped triple ones: seats=${seats} entered=${entered} bonus=${bonus} saved=${saved}`);
+    }
+  }
+}
+
+let maxErr = 0, nAct = 0;
+const t0 = performance.now();
+for (const [ci, c] of cases.entries()) {
+  const g = new DuelGame(1, c.num_players);
+  Object.assign(g, {
+    scores: c.scores, entered: c.entered, active_player: c.active_player, trigger_player: c.trigger_player,
+    final_turns_remaining: c.final_turns_remaining, pot: c.pot, has_bonus: c.has_bonus,
+    bonus_pending: c.bonus_pending, dice: c.dice, saved: c.saved,
+  });
+  for (const [p, want] of Object.entries(c.actions)) {
+    const got = bots[p].chooseAction(g);
+    nAct++;
+    check(got === want, `case ${ci} ${p}: js ${got} py ${want}`);
+  }
+  for (const [p, moves] of Object.entries(c.moves)) {
+    const js = new Map(bots[p].evaluateMoves(g));
+    check(js.size === moves.length, `case ${ci} ${p}: ${js.size} moves vs ${moves.length}`);
+    for (const [a, v] of moves) maxErr = Math.max(maxErr, Math.abs((js.get(a) ?? 9) - v));
+  }
+}
+const ms = performance.now() - t0;
+check(maxErr < 1e-4, `max win-prob error ${maxErr}`);
+console.log(`${cases.length} positions, ${nAct} decisions, max win-prob diff ${maxErr.toExponential(2)}, ${(ms / cases.length).toFixed(1)} ms/position`);
+
+// Full games through the API, bots only on the other seats.
+const t1 = performance.now();
+let games = 0;
+for (let i = 0; i < 4; i++) {
+  let st = await T.api("POST", "games", { opponents: ["tio", "marta", "lasse", "farmor", "gambler"].slice(0, 1 + i), human_seat: "last", seed: i });
+  let guard = 0;
+  while (!st.terminal && guard++ < 5000) {
+    if (st.is_human_turn) {
+      if (st.bonus_pending) st = (await T.api("POST", `games/${st.id}/action`, { action: "roll" })).state;
+      else {
+        const h = (await T.api("POST", `games/${st.id}/hint`)).hint;
+        st = (await T.api("POST", `games/${st.id}/action`, { indices: h.kept_indices, action: h.roll ? "roll" : "bank" })).state;
+      }
+    } else st = (await T.api("POST", `games/${st.id}/bot-step`)).state;
+  }
+  check(st.terminal, `api game ${i} did not finish`);
+  games++;
+}
+console.log(`${games} API games in ${((performance.now() - t1) / 1000).toFixed(1)} s`);
+console.log(fail ? `${fail} FAILURES` : "all ok");
+process.exit(fail ? 1 : 0);

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TioTusen</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="brand" title="Back to lobby">
+      <span class="brand-die" aria-hidden="true"></span>
+      <span class="brand-name">TioTusen</span>
+      <span class="brand-sub">10 000</span>
+    </div>
+    <button class="btn ghost small" id="stats-btn" data-stats>Stats</button>
+    <button id="options-btn" class="btn ghost small" aria-expanded="false" aria-controls="options">Settings</button>
+    <div class="top-controls">
+      <div id="options">
+        <label class="ctl" title="Bot animation speed">
+          <span>Speed</span>
+          <select id="speed">
+            <option value="slow">Slow</option>
+            <option value="normal" selected>Normal</option>
+            <option value="fast">Fast</option>
+            <option value="instant">Instant</option>
+          </select>
+        </label>
+        <label class="ctl toggle" title="Show the value-network bots' estimated win chance for each move">
+          <input type="checkbox" id="think"><span class="switch"></span><span>Bot thinking</span>
+        </label>
+        <label class="ctl toggle" title="Show a Hint button that asks the champion what it would do">
+          <input type="checkbox" id="hints"><span class="switch"></span><span>Hints</span>
+        </label>
+      </div>
+      <button class="btn ghost small" id="rules-btn">Rules</button>
+      <button class="btn ghost small" id="leave-btn" hidden>Leave game</button>
+    </div>
+  </header>
+
+  <!-- ============================== LOBBY ============================== -->
+  <main id="lobby" class="lobby">
+    <section class="hero">
+      <h1>Roll for ten thousand.</h1>
+      <p>Swedish family dice. Keep the 1s and 6s, chase three of a kind, bank before you bust.
+        Pick who sits at your table.</p>
+    </section>
+
+    <section class="lobby-grid">
+      <div>
+        <h2 class="section-title">Opponents <span class="muted" id="opp-count"></span></h2>
+        <div id="persona-grid" class="persona-grid"><div class="muted">Loading personas…</div></div>
+      </div>
+      <aside class="setup card">
+        <h2 class="section-title">Your table</h2>
+        <div class="setup-fields">
+          <label class="field"><span>Your name</span><input id="player-name" maxlength="24" placeholder="You"></label>
+          <label class="field"><span>Your seat</span>
+            <select id="seat">
+              <option value="random">Random</option>
+              <option value="first">First to roll</option>
+              <option value="last">Last to roll</option>
+            </select>
+          </label>
+          <details class="field">
+            <summary>Advanced</summary>
+            <label class="field"><span>Dice seed (optional)</span><input id="seed" inputmode="numeric" placeholder="random"></label>
+          </details>
+        </div>
+        <div class="start-panel">
+          <div id="table-preview" class="table-preview"></div>
+          <button class="btn primary big" id="start-btn" disabled>Choose at least one opponent</button>
+          <p class="muted tiny" id="lobby-error" role="status"></p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- ============================== TABLE ============================== -->
+  <main id="table" class="table" hidden>
+    <section id="players" class="players"></section>
+
+    <div class="table-grid">
+      <section class="board">
+        <div id="final-banner" class="final-banner" hidden></div>
+        <div class="felt">
+          <div class="turn-line">
+            <span id="turn-label" class="turn-label"></span>
+            <span id="bonus-chip" class="chip bonus" title="One free reroll per turn when a roll has no scoring dice, only until you have banked your first 1000. Your pot is kept, and if it is 1000+ you may bank it instead.">Bonus reroll ready</span>
+          </div>
+
+          <div class="tray-wrap">
+            <div id="tray" class="tray" aria-label="Dice"></div>
+            <div id="overlay" class="overlay" hidden></div>
+          </div>
+
+          <div class="aside-row">
+            <span class="aside-label">Set aside</span>
+            <div id="aside" class="aside-dice"></div>
+          </div>
+
+          <div class="pot-row">
+            <div class="pot"><span class="pot-label">Pot</span><span id="pot" class="pot-value">0</span></div>
+            <div id="preview" class="preview"></div>
+          </div>
+
+          <div id="controls" class="controls">
+            <button class="btn secondary" id="best-btn" title="Select the highest-scoring keep (A)">Select best <kbd>A</kbd></button>
+            <button class="btn primary" id="roll-btn">Roll <kbd>R</kbd></button>
+            <span class="bank-wrap" id="bank-wrap"><button class="btn gold" id="bank-btn">Bank <kbd>B</kbd></button></span>
+            <button class="btn ghost" id="hint-btn" hidden title="Ask the champion (H)">Hint <kbd>H</kbd></button>
+          </div>
+          <div id="message" class="message" role="status"></div>
+          <div id="hint-box" class="hint-box" hidden></div>
+        </div>
+      </section>
+
+      <div class="side-col">
+        <section id="speaker" class="speaker card" aria-live="polite" hidden></section>
+        <button class="btn ghost" data-stats>View stats</button>
+        <aside class="log card">
+          <h2 class="section-title">Table talk</h2>
+          <ol id="log" class="log-list"></ol>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================== MODALS ============================== -->
+  <dialog id="stats" aria-labelledby="stats-title">
+    <header>
+      <h2 id="stats-title">Table records</h2>
+      <form method="dialog"><button class="btn ghost small">Done</button></form>
+    </header>
+    <div class="stats-tabs">
+      <button class="btn" id="my-records">My stats</button>
+      <button class="btn" id="bot-records">Opponents</button>
+    </div>
+    <div id="stats-body"></div>
+    <p class="muted stats-note">Saved on this device. Only finished games count. First-place ties count as shared wins.</p>
+  </dialog>
+
+  <div id="gameover" class="modal" hidden>
+    <div class="modal-card">
+      <div id="go-title" class="go-title"></div>
+      <ol id="go-standings" class="standings"></ol>
+      <div class="modal-actions">
+        <button class="btn ghost" data-stats>Stats</button>
+        <button class="btn ghost" id="go-lobby">Back to lobby</button>
+        <button class="btn ghost" id="go-view">View table</button>
+        <button class="btn primary" id="go-rematch">Rematch</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rules" class="modal" hidden>
+    <div class="modal-card rules-card">
+      <h2>How to play TioTusen</h2>
+      <p>Roll six dice. After every roll you must <b>keep at least one scoring die</b>, then either
+        <b>roll</b> the rest or <b>bank</b> the pot. If a roll has no scoring dice you <b>bust</b> and lose the pot.</p>
+      <table class="score-table">
+        <tr><td><span class="mini-dice" data-faces="1"></span></td><td>Single 1</td><td>100</td></tr>
+        <tr><td><span class="mini-dice" data-faces="6"></span></td><td>Single 6</td><td>50</td></tr>
+        <tr><td><span class="mini-dice" data-faces="4,4,4"></span></td><td>Three of a kind</td><td>100 × face (three 1s = 1,000)</td></tr>
+        <tr><td><span class="mini-dice" data-faces="4,4,4,4"></span></td><td>Each extra die of the kind</td><td>doubles it (four 4s = 800)</td></tr>
+        <tr><td><span class="mini-dice" data-faces="1,2,3,4,5,6"></span></td><td>Straight 1–6</td><td>2,000</td></tr>
+      </table>
+      <ul>
+        <li>5s do <b>not</b> score (family rules). Every kept die must add to the score.</li>
+        <li><b>Getting on the board:</b> you can't bank until a single turn's pot reaches <b>1,000</b>.</li>
+        <li><b>Bonus reroll:</b> until you have banked your first 1,000, once per turn a roll with no scoring dice can be rerolled for free (you keep the pot). If your pot is already 1,000 or more you may bank it instead.</li>
+        <li><b>Hot dice:</b> set aside all six and you roll all six again.</li>
+        <li><b>Final round:</b> once someone banks to 10,000, everyone else gets one last turn. Highest score wins.</li>
+      </ul>
+      <p class="muted tiny">Keys: <kbd>1</kbd>–<kbd>6</kbd> toggle dice, <kbd>A</kbd> select best, <kbd>R</kbd> roll, <kbd>B</kbd> bank, <kbd>H</kbd> hint, <kbd>Esc</kbd> clear.</p>
+      <div class="modal-actions"><button class="btn primary" id="rules-close">Got it</button></div>
+    </div>
+  </div>
+
+  <script src="records.js"></script>
+  <script src="engine.js"></script>
+  <script src="mobile.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

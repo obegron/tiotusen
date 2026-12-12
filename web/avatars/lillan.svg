@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Lillan, an eager young cat with a notebook">
+  <defs><clipPath id="c"><circle cx="64" cy="64" r="64"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="128" height="128" fill="#225c55"/>
+    <circle cx="64" cy="76" r="54" fill="#2a6d64"/>
+    <circle cx="64" cy="76" r="40" fill="#317d72"/>
+    <!-- sweater -->
+    <ellipse cx="64" cy="132" rx="46" ry="34" fill="#f4c84a"/>
+    <path d="M40 112 Q64 120 88 112" stroke="#e0ad2c" stroke-width="3" fill="none"/>
+    <!-- ears -->
+    <path d="M32 56 L30 20 L58 40 Z" fill="#f2a65a"/>
+    <path d="M96 56 L98 20 L70 40 Z" fill="#f2a65a"/>
+    <path d="M36 50 L35 29 L51 41 Z" fill="#f7b8b0"/>
+    <path d="M92 50 L93 29 L77 41 Z" fill="#f7b8b0"/>
+    <!-- pencil behind ear -->
+    <g transform="rotate(-38 96 34)">
+      <rect x="80" y="30" width="30" height="7" rx="1" fill="#f4c84a"/>
+      <rect x="106" y="30" width="6" height="7" rx="1.5" fill="#f08a9a"/>
+      <path d="M80 30 L72 33.5 L80 37 Z" fill="#e8c9a0"/>
+      <path d="M74.5 32.4 L72 33.5 L74.5 34.6 Z" fill="#333"/>
+    </g>
+    <!-- head -->
+    <ellipse cx="64" cy="70" rx="35" ry="31" fill="#f2a65a"/>
+    <path d="M56 42 Q58 50 56 56 M64 40 V54 M72 42 Q70 50 72 56" stroke="#d9843a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M30 72 L40 73 M30 80 L40 78 M98 72 L88 73 M98 80 L88 78" stroke="#d9843a" stroke-width="3" stroke-linecap="round"/>
+    <!-- big eager eyes -->
+    <ellipse cx="50" cy="70" rx="8" ry="9.5" fill="#26302e"/>
+    <ellipse cx="78" cy="70" rx="8" ry="9.5" fill="#26302e"/>
+    <circle cx="53" cy="66.5" r="3.3" fill="#fff"/>
+    <circle cx="81" cy="66.5" r="3.3" fill="#fff"/>
+    <circle cx="47.5" cy="74" r="1.6" fill="#fff"/>
+    <circle cx="75.5" cy="74" r="1.6" fill="#fff"/>
+    <ellipse cx="40" cy="84" rx="6" ry="3.5" fill="#f58f8f" opacity=".55"/>
+    <ellipse cx="88" cy="84" rx="6" ry="3.5" fill="#f58f8f" opacity=".55"/>
+    <path d="M60.5 80 H67.5 L64 84 Z" fill="#e86f86"/>
+    <path d="M57 87 Q60.5 91 64 87 Q67.5 91 71 87" stroke="#7a3d2a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- notebook -->
+    <g transform="rotate(-6 64 112)">
+      <rect x="38" y="98" width="52" height="34" rx="3" fill="#fdfbf5" stroke="#c8c0ae" stroke-width="1.5"/>
+      <path d="M46 98 V132" stroke="#e86f86" stroke-width="1.5"/>
+      <path d="M50 106 H84 M50 113 H84 M50 120 H78" stroke="#8fb7e0" stroke-width="1.5"/>
+      <path d="M52 105 l3 -3 M58 112 h10" stroke="#555" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="40" cy="108" r="6" fill="#f2a65a"/>
+      <circle cx="88" cy="108" r="6" fill="#f2a65a"/>
+    </g>
+  </g>
+</svg>
