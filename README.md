@@ -6,6 +6,8 @@ when to risk your pot for another roll. Games and table records stay on the devi
 
 [Download the latest release APK](https://github.com/obegron/tiotusen/releases/latest)
 
+<img src="docs/gameplay.png" width="360" alt="A turn against Tio and Sixten with three fours selected for 400 points">
+
 ## Local builds
 
 Use JDK 17, Bash, zip, Android platform 36 and Android build-tools 35.0.0.
