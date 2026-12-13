@@ -698,7 +698,7 @@
   const fmtNum = (n) => Number(n).toLocaleString("en-US");
 
   class Session {
-    static async create(opponents, humanSeat, seed, name, names = [name]) {
+    static async create(opponents, humanSeat, seed, name, names = [name], banter = "off") {
       if (!Array.isArray(names) || !names.every(x => typeof x === "string")) throw new ApiError("human_names must be a list of names.");
       const n = opponents.length + names.length;
       if (n < 2 || n > MAX_PLAYERS) throw new ApiError(`Choose 2–${MAX_PLAYERS} players including bots.`);
@@ -717,7 +717,7 @@
       const s = new Session();
       s.id = Array.from({ length: 12 }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("");
       s.seed = seed;
-      s.config = { opponents: opponents.slice(), human_seat: humanSeat, seed, name, human_names: names };
+      s.config = { opponents: opponents.slice(), human_seat: humanSeat, seed, name, human_names: names, banter };
       s.human_seat = names.length === 1 ? humans.keys().next().value : null;
       s.players = [];
       const personas = Object.fromEntries(personaDicts().map((p) => [p.id, p]));
@@ -748,7 +748,7 @@
       s.game.reset({ starting_player: 0 });
       return s;
     }
-    async _makeBots() {
+    async _makeBots(memory) {
       this.bots = {};
       for (const pl of this.players) {
         if (pl.is_human) continue;
@@ -756,17 +756,28 @@
         this.bots[pl.seat] = await createBot(pl.persona_id, botSeed);
       }
       this.hint_bot = null;
+      const mode = this.config.banter;
+      if (root.TioBanter && ["normal", "lively"].includes(mode) &&
+          this.players.some(p => !p.is_human && !p.local_ai) &&
+          (!this.players.some(p => p.local_ai) || root.TioAI?.talkEnabled())) {
+        try {
+          const lines = await loader("talk-lines.json", false);
+          this.banter = new root.TioBanter(lines, this.players, mode, this.seed ?? this.id, memory);
+        } catch (error) {
+          console.warn("Bot banter unavailable", error);
+        }
+      }
     }
     toJSON() {
       return { id: this.id, seed: this.seed, config: this.config, human_seat: this.human_seat, players: this.players,
-        chat: this.chat, events: this.events.slice(-150), seq: this.seq, game: this.game.toJSON(), touched: Date.now() };
+        banterMemory: this.banter?.memory, chat: this.chat, events: this.events.slice(-150), seq: this.seq, game: this.game.toJSON(), touched: Date.now() };
     }
     static async fromJSON(o) {
       const s = new Session();
       Object.assign(s, { id: o.id, seed: o.seed, config: o.config, human_seat: o.human_seat, players: o.players, chat: o.chat || [], events: o.events, seq: o.seq });
       s.game = DuelGame.fromJSON(o.game);
       s.game.on_event = (k, d) => s._onEvent(k, d);
-      await s._makeBots();
+      await s._makeBots(o.banterMemory);
       return s;
     }
 
@@ -779,7 +790,12 @@
         final_turns_remaining: g.final_turns_remaining } };
       if (["roll", "bonus_reroll", "bonus_offer", "bust"].includes(kind)) ev.faces = g.available_indices.map((i) => g.dice[i]);
       if (kind === "keep") ev.faces = data.indices.map((i) => g.dice[i]);
-      if (kind === "bust" || kind === "bank") ev.turn = g.turns_completed + 1;
+      if (kind === "bust" || kind === "bank") {
+        ev.turn = g.turns_completed + 1;
+        this.banter?.observe(ev);
+        const reply = kind === "bust" && this.banter?.bust(ev, this.chat);
+        if (reply) ev.chat = Object.assign(this.say(reply.seat, ev.turn, reply.comment, reply.seat === ev.player), reply);
+      }
       this.events.push(ev);
       if (this.events.length > MAX_LOG) this.events.splice(0, this.events.length - MAX_LOG);
     }
@@ -874,7 +890,7 @@
     }
 
     hasTableTalk() {
-      return !!root.TioAI?.talkEnabled() && this.players.some(p => p.local_ai);
+      return !!this.banter || (!!root.TioAI?.talkEnabled() && this.players.some(p => p.local_ai));
     }
 
     canChat() {
@@ -914,7 +930,8 @@
         if (!bot) continue;
         let line;
         try {
-          line = await bot.celebrate?.(seat, this.players, g, this.chat);
+          line = this.banter?.line(seat, g.turns_completed, g.winners.length > 1 ? "tie" : "win", this.chat)?.comment
+            || await bot.celebrate?.(seat, this.players, g, this.chat);
         } catch { /* The result stands even if the model is offline. */ }
         if (!line || this.chat.slice(-10).some(m => m.comment === line)) {
           line = g.winners.length > 1 ? "Room for all of us at the top. Well played!" :
@@ -975,6 +992,13 @@
       if (comment) {
         step.comment = comment;
         step.chat = this.say(seat, g.turns_completed + 1, comment);
+      }
+      if (!this.players[seat].local_ai && this.banter) {
+        const remark = this.banter.before(g, step, this.chat);
+        if (remark) {
+          step.comment = remark.comment;
+          step.chat = Object.assign(this.say(seat, remark.turn, remark.comment), remark);
+        }
       }
       if (failed) step.agent_error = true;
       if (moves.length) {
@@ -1043,7 +1067,7 @@
       if (seed === "" || seed === null || seed === undefined) seed = null;
       else { seed = Number.parseInt(seed, 10); if (Number.isNaN(seed)) throw new ApiError("seed must be an integer."); }
       const name = String(body.name || "You").slice(0, 24);
-      const s = await Session.create(opponents, body.human_seat === undefined ? "random" : body.human_seat, seed, name, body.human_names);
+      const s = await Session.create(opponents, body.human_seat === undefined ? "random" : body.human_seat, seed, name, body.human_names, body.banter);
       await s.reactions(s.events);
       sessions.set(s.id, s);
       persist(s);

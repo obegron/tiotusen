@@ -8,6 +8,12 @@ when to risk your pot for another roll. Games and table records stay on the devi
 
 <img src="docs/gameplay.png" width="360" alt="A turn against Tio and Sixten with three fours selected for 400 points">
 
+## Bot banter
+
+Choose **Occasional** (default), **Lively** or **Off** in the lobby. The built-in bots use short, prewritten lines. They remember streaks, costly busts and recent overtakes within each game. A rival may call out a boast after a bust. Mood labels in Table talk explain the reactions. Try saying hello, offering a compliment or daring a bot. Replies use simple keyword matching.
+
+Banter works offline on Android and in the browser. It uses no model server and leaves built-in move selection and dice rolls unchanged. If you add a local AI player, its Table talk setting also controls whether anyone can chat in that game.
+
 ## Local builds
 
 Use JDK 17, Bash, zip, Android platform 36 and Android build-tools 35.0.0.
@@ -31,6 +37,7 @@ Run with Node.js 22 or later. No npm dependencies are needed.
 node tests/test_records.mjs
 node tests/test_engine.mjs
 node tests/test_local_ai.mjs
+node tests/test_banter.mjs
 ```
 
 ## Releases

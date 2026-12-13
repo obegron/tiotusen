@@ -71,6 +71,13 @@
             </select>
           </label>
           <div id="human-names"></div>
+          <label class="field"><span>Bot banter</span>
+            <select id="banter">
+              <option value="off">Off</option>
+              <option value="normal" selected>Occasional</option>
+              <option value="lively">Lively</option>
+            </select>
+          </label>
           <details class="field">
             <summary>Advanced</summary>
             <button type="button" class="btn secondary" id="ai-open" hidden>Local AI players · Off</button>
@@ -129,7 +136,7 @@
         <section id="speaker" class="speaker card" aria-live="polite" hidden></section>
         <aside id="chat-panel" class="card log" hidden>
           <h2 class="section-title">Table talk</h2>
-          <ol id="chat" role="log" aria-label="Local AI comments"></ol>
+          <ol id="chat" role="log" aria-label="Table talk"></ol>
           <span id="chat-status" class="muted tiny" role="status"></span>
           <form id="chat-form" hidden>
             <label class="field" id="chat-as">Speak as<select id="chat-seat"></select></label>
@@ -237,6 +244,7 @@
   <script src="records.js"></script>
   <script src="v32.js"></script>
   <script src="local-ai.js"></script>
+  <script src="banter.js"></script>
   <script src="engine.js"></script>
   <script src="mobile.js"></script>
   <script src="app.js"></script>

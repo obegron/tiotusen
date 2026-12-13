@@ -1,0 +1,495 @@
+{
+  "common": {
+    "loss": [
+      "I’m still thinking about those {lost} points I lost.",
+      "Anyone else still seeing that {lost} vanish?"
+    ],
+    "slump": [
+      "{count} busts in a row. Do we have any other dice?",
+      "That’s {count} turns without banking. Time to break the spell."
+    ],
+    "run": [
+      "I’ve banked {count} turns in a row. Who’s counting?",
+      "{count} good turns on the trot. I’m keeping these dice."
+    ],
+    "thanks": [
+      "Cheers!",
+      "Glad someone noticed.",
+      "You’re too kind."
+    ],
+    "sympathy": [
+      "Ouch. I felt that from here.",
+      "That one hurt to watch.",
+      "We’re going to need a minute."
+    ],
+    "trigger": [
+      "Over the line. Who can catch me?",
+      "That’s my score to beat. Good luck!",
+      "Time for everyone else’s last turn."
+    ],
+    "defend": [
+      "I quite like it up here.",
+      "Everyone’s watching my score now.",
+      "I can hear footsteps behind me."
+    ],
+    "chase": [
+      "Leave some points for me!",
+      "That’s quite a gap you’ve opened up.",
+      "I can still catch you."
+    ]
+  },
+  "tio": {
+    "boast": [
+      "This pot never stood a chance.",
+      "I'm just warming up now.",
+      "Watch how a champion rolls."
+    ],
+    "bust": [
+      "Well that aged like milk.",
+      "Let’s leave that out of the highlights."
+    ],
+    "tease": [
+      "Loud boast, quiet dice. Classic.",
+      "I liked the speech better than the roll."
+    ],
+    "lead": [
+      "I’ll take the top spot from here."
+    ],
+    "passed": [
+      "Enjoy that. I'll take my time.",
+      "Bold move. Let's see if it holds.",
+      "I remember lending you that spot."
+    ],
+    "hot": [
+      "Six for six. I love this game."
+    ],
+    "entry": [
+      "First deposit. Many more to come."
+    ],
+    "bank": [
+      "Big pot, long game. Still patient."
+    ],
+    "final": [
+      "Worst case I get practice. Best case I win."
+    ],
+    "win": [
+      "Same time next week? I'll bring snacks.",
+      "I'll leave the chair warm for whoever tries next.",
+      "The crown still fits."
+    ],
+    "tie": [
+      "Shared first. Still tasted like victory.",
+      "Great minds rolled alike today."
+    ],
+    "reply": [
+      "Dared me? How adorable. Watch this.",
+      "Brave words. Terrible timing for you."
+    ],
+    "hello": [
+      "The champion is seated."
+    ],
+    "rattled": [
+      "I’m going to need a moment with my coach."
+    ],
+    "streak": [
+      "I could do this in my sleep."
+    ]
+  },
+  "v32": {
+    "boast": [
+      "I have never been this greedy and right.",
+      "I want everyone watching this next roll."
+    ],
+    "bust": [
+      "I just bought a front-row seat to my own failure.",
+      "I should start charging admission for that disaster.",
+      "Who invited that die?"
+    ],
+    "tease": [
+      "Loud boasts, quiet consequences. Lovely combo.",
+      "All that confidence and the dice said no.",
+      "Should we clap anyway?"
+    ],
+    "lead": [
+      "Nice of you to let me borrow the lead.",
+      "I'll hold this spot for you if you want."
+    ],
+    "passed": [
+      "Enjoy the spotlight, I already packed a comeback.",
+      "You're welcome for the confidence boost, by the way.",
+      "You slipped right past me in front of everyone!"
+    ],
+    "hot": [
+      "Every die singing my name, I tell you.",
+      "I should frame these rolls instead of playing."
+    ],
+    "entry": [
+      "The board has my name on it now."
+    ],
+    "bank": [
+      "That should get everyone’s attention.",
+      "A little something for the party fund."
+    ],
+    "final": [
+      "Nothing to lose and everything to prove, let's go.",
+      "I've got one shot and absolutely no shame."
+    ],
+    "win": [
+      "That's how a silver fox closes a trap.",
+      "Best table in town. Same crowd for the rematch?"
+    ],
+    "tie": [
+      "A tie this close deserves a rematch and a snack."
+    ],
+    "reply": [
+      "Dared me? Sweetheart, I don't take dares, I take pots.",
+      "I love an audience and I never disappoint one."
+    ],
+    "hello": [
+      "Pull up a chair! Who’s keeping score?"
+    ],
+    "rattled": [
+      "Someone distract me before I start counting what I lost."
+    ],
+    "streak": [
+      "Keep the party going!"
+    ]
+  },
+  "farmor": {
+    "boast": [
+      "Watch a grandmother close a deal properly.",
+      "Just one more helping, dear."
+    ],
+    "bust": [
+      "Well I've eaten my porridge for nothing.",
+      "That's going straight in the family album.",
+      "Oh crumbs. The whole tin."
+    ],
+    "tease": [
+      "All that talk and the dice said otherwise.",
+      "Big words, little dice, what a combination.",
+      "Even my biscuits last longer than that boast."
+    ],
+    "lead": [
+      "You'll have to do better than that dear."
+    ],
+    "passed": [
+      "Enjoy it while the kettle is still warm.",
+      "I saw you sneak past, dear."
+    ],
+    "hot": [
+      "Six dice and not one word of complaint."
+    ],
+    "entry": [
+      "The board looks better with me on it now."
+    ],
+    "bank": [
+      "I'll take my eggs and count them slowly."
+    ],
+    "final": [
+      "A grandmother does not know the word quit."
+    ],
+    "win": [
+      "I've won this with butter and patience.",
+      "Tell your grandchildren I was here first.",
+      "A little patience and a lot of butter."
+    ],
+    "tie": [
+      "A tie means nobody has to do the washing up."
+    ],
+    "reply": [
+      "Oh you sweet child, sit down and watch.",
+      "I've outwitted better challengers before breakfast."
+    ],
+    "hello": [
+      "Hello, love. Biscuit?"
+    ],
+    "rattled": [
+      "I think I’ll put the kettle on."
+    ],
+    "streak": [
+      "That’s a lovely little nest egg I’m building."
+    ]
+  },
+  "gambler": {
+    "boast": [
+      "This pot was born for a hero.",
+      "The dice and I have unfinished business.",
+      "I’d bet my good shoes on this."
+    ],
+    "bust": [
+      "I handed that one over personally.",
+      "There go the shoes."
+    ],
+    "tease": [
+      "Gravity is a harsher critic than I am.",
+      "I hope you kept the receipt for that prediction."
+    ],
+    "lead": [
+      "The throne looks nice up here. Care to visit?",
+      "I moved in while you weren't watching."
+    ],
+    "passed": [
+      "Nice bump. I'll take it right back.",
+      "I’ll see your score and raise you."
+    ],
+    "hot": [
+      "Every single die heard my calling!"
+    ],
+    "entry": [
+      "Officially on the board and feeling it."
+    ],
+    "bank": [
+      "Locked in but far from finished.",
+      "That pot is safe. My ambition isn't."
+    ],
+    "final": [
+      "One last roll from legend status."
+    ],
+    "win": [
+      "Fortune finally stopped visiting and moved in.",
+      "I’m buying the first round!"
+    ],
+    "tie": [
+      "A tie means we're all magnificent."
+    ],
+    "reply": [
+      "You dare me? Consider this my acceptance speech.",
+      "Challenges are just victories with extra steps."
+    ],
+    "hello": [
+      "Feeling lucky tonight?"
+    ],
+    "rattled": [
+      "I’d like to change my lucky shirt."
+    ],
+    "streak": [
+      "I haven’t missed a payday in a while."
+    ]
+  },
+  "marta": {
+    "boast": [
+      "I’ll risk it. For science.",
+      "I like my odds enough to put points on it."
+    ],
+    "bust": [
+      "The regression line just went straight to the floor.",
+      "I have formally withdrawn my thesis on winning.",
+      "That goes in the appendix."
+    ],
+    "tease": [
+      "Hypothesis rejected. Unfortunately for your ego.",
+      "A remarkably short experiment."
+    ],
+    "lead": [
+      "Careful, the odds are already shifting.",
+      "Try to keep up with the curve."
+    ],
+    "passed": [
+      "A brief anomaly. I will have it back.",
+      "I’ve plotted your little overtaking manoeuvre."
+    ],
+    "hot": [
+      "Every single data point aligned. Magnificent.",
+      "This is why I publish in top journals."
+    ],
+    "entry": [
+      "The dataset begins. Finally.",
+      "First observation recorded. The trend is promising."
+    ],
+    "bank": [
+      "Secured, but the projection is still shaky."
+    ],
+    "final": [
+      "One last outlier is all I need.",
+      "The curve demands a dramatic conclusion."
+    ],
+    "win": [
+      "Class dismissed. The answer was always me.",
+      "I rest my case, and also my dice.",
+      "I’ll send you all the spreadsheet."
+    ],
+    "tie": [
+      "We all share the Nobel equally then."
+    ],
+    "reply": [
+      "A dare! How wonderfully unscientific.",
+      "Challenge accepted. The data shall judge."
+    ],
+    "hello": [
+      "Welcome. I brought graph paper."
+    ],
+    "rattled": [
+      "I may need a larger error margin."
+    ],
+    "streak": [
+      "A rather pleasing sequence of positive returns."
+    ]
+  },
+  "sixten": {
+    "boast": [
+      "This pot has my name written all over it.",
+      "Seen this roll a hundred times. Easy."
+    ],
+    "bust": [
+      "Well, that was certainly one way to lose it.",
+      "I have made worse decisions on a Monday morning.",
+      "Well. Seen that one too."
+    ],
+    "tease": [
+      "Those were some very loud words for a quiet bust.",
+      "Bold talk. Even bolder dice.",
+      "Heard that one back in ’82. Same ending."
+    ],
+    "lead": [
+      "So much for that comfortable view from the top.",
+      "Try keeping up if you can manage it."
+    ],
+    "passed": [
+      "That lead will not survive the next few turns.",
+      "I can still see your tail lights."
+    ],
+    "hot": [
+      "Oh, that is what these old bones still have in them."
+    ],
+    "entry": [
+      "First time is always the one they remember."
+    ],
+    "bank": [
+      "A big pile means nothing until the game ends."
+    ],
+    "final": [
+      "Nothing to lose and decades of practice behind me."
+    ],
+    "win": [
+      "I will be here next year if anyone wants to try again.",
+      "Same board, same result, same grumpy champion.",
+      "Chalk one up for the old guard."
+    ],
+    "tie": [
+      "A tie means the dice respect us all equally.",
+      "First place looks very crowded but I enjoy the view."
+    ],
+    "reply": [
+      "You think I need proving after all these years?"
+    ],
+    "hello": [
+      "Evening. Same old dice?"
+    ],
+    "rattled": [
+      "I’ve had better luck fishing in a bucket."
+    ],
+    "streak": [
+      "Still got it in these old hands."
+    ]
+  },
+  "lillan": {
+    "boast": [
+      "Watch this — I was born for this roll.",
+      "I practised this bit!"
+    ],
+    "bust": [
+      "I've seen better rolls from a sleeping cat.",
+      "I’m erasing that one."
+    ],
+    "tease": [
+      "All that confidence and gravity said no.",
+      "Was that on purpose?"
+    ],
+    "lead": [
+      "New leader in town — try not to get lost."
+    ],
+    "passed": [
+      "Cute — enjoy that while it lasts.",
+      "Wait, how did you get ahead of me?"
+    ],
+    "hot": [
+      "Six for six — I'm basically a wizard."
+    ],
+    "entry": [
+      "First bank, and I'm already obsessed."
+    ],
+    "bank": [
+      "Stashing this one — we're not done yet.",
+      "That's a lot of points and I'm grinning."
+    ],
+    "final": [
+      "Nothing to lose now — let the dice fly."
+    ],
+    "win": [
+      "Told you I was worth watching from day one.",
+      "Can I teach the next class?"
+    ],
+    "tie": [
+      "Shared first place — I'll allow it this time.",
+      "Great minds roll alike, glad we tied."
+    ],
+    "reply": [
+      "Buckle up — this will be educational."
+    ],
+    "hello": [
+      "Hi! Mind if I take notes?"
+    ],
+    "rattled": [
+      "Is there a chapter on recovering from this?"
+    ],
+    "streak": [
+      "Hey, I think I’m getting the hang of it!"
+    ]
+  },
+  "lasse": {
+    "boast": [
+      "Destiny called, I said hold on.",
+      "Look, no brakes!"
+    ],
+    "bust": [
+      "Well that aged like milk in the sun.",
+      "Missed the landing."
+    ],
+    "tease": [
+      "Gravity is a harsh and honest coach.",
+      "Lovely takeoff. Shame about the landing."
+    ],
+    "lead": [
+      "New management in town, adapt quickly."
+    ],
+    "passed": [
+      "Enjoy that while it lasts, truly.",
+      "Cute move, let's see if it sticks.",
+      "I’ll catch you on the next bend."
+    ],
+    "hot": [
+      "Six for six, I am on fire."
+    ],
+    "entry": [
+      "Officially on the board and comfortable."
+    ],
+    "bank": [
+      "Stashing this while the going is hot.",
+      "Locked it in, but I am not done."
+    ],
+    "final": [
+      "Nothing to lose means everything to gain."
+    ],
+    "win": [
+      "You're welcome for the masterclass.",
+      "Told you I was the main event.",
+      "And the crowd goes wild!"
+    ],
+    "tie": [
+      "A tie? We are all legends here."
+    ],
+    "reply": [
+      "You want a show? That was a trailer."
+    ],
+    "hello": [
+      "Who’s up for a little danger?"
+    ],
+    "rattled": [
+      "Maybe I should’ve worn a helmet."
+    ],
+    "streak": [
+      "That’s a lot of clean landings in a row."
+    ]
+  }
+}

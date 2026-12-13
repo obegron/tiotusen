@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import "../web/banter.js";
+
+let saved;
+globalThis.localStorage = { getItem: () => saved, setItem: (_, value) => { saved = value; } };
+const load = async (path, binary) => {
+  const b = readFileSync(new URL("../web/" + path, import.meta.url));
+  return binary ? b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) : JSON.parse(b);
+};
+async function engine(version) {
+  await import(`../web/engine.js?load=${version}`);
+  TioLocal.setLoader(load);
+  return TioLocal.api;
+}
+
+const lines = await load("talk-lines.json");
+const players = [{ persona_id: "gambler", name: "Gunnar" }, { persona_id: "farmor", name: "Farmor" }];
+const b = new TioBanter(lines, players, "lively", 10);
+const g = { turns_completed: 4, num_players: 2, scores: [1500, 1200], trigger_player: null, has_bonus: false };
+const move = { seat: 0, pot_after: 600, roll: true };
+const boast = b.before(g, move, []);
+assert.equal(boast.topic, "boast");
+const bust = { type: "bust", player: 0, turn: 5, lost: 600 };
+b.observe(bust);
+const tease = b.bust(bust, [boast]);
+assert.equal(tease.seat, 1);
+assert.equal(tease.topic, "tease");
+assert.match(tease.comment, /Gunnar/);
+g.scores[1] = 1800;
+g.turns_completed = 6;
+b.observe({ type: "bank", player: 1, turn: 6, amount: 600, score: 1800, snapshot: g });
+const reply = b.before(g, { ...move, pot_after: 100 }, [boast, tease]);
+assert.equal(reply.target, 1);
+assert.equal(reply.mood, "After Farmor");
+b.observe({ ...bust, turn: 7 });
+assert.equal(b.mood(g, 0), "Rattled");
+assert.equal(b.before(g, move, []).topic, "rattled");
+g.trigger_player = 1;
+assert.equal(b.mood(g, 0), "Last chance");
+for (const [comment, topic] of [["hey", "hello"], ["well played", "thanks"], ["I dare you", "reply"]]) {
+  assert.equal(b.before(g, move, [{ human: true, turn: 7, seat: null, comment }]).topic, topic);
+}
+
+async function play(banter, reload = false) {
+  let api = await engine("start");
+  let s = await api("POST", "games", { seed: 25, opponents: ["farmor","gambler","lasse"], human_names: [], banter });
+  assert.equal(s.can_chat, banter !== "off");
+  const path = "games/" + s.id, history = [];
+  while (!s.terminal) {
+    const { step, events, state } = await api("POST", path + "/bot-step");
+    history.push([step.action, ...events.map(({ chat, ...ev }) => ev)]);
+    s = state;
+    if (reload && history.length === 20) {
+      api = await engine("resume");
+      s = await api("GET", path);
+    }
+  }
+  const { chat } = await api("GET", path);
+  if (banter === "off") assert.deepEqual(chat, []);
+  else {
+    assert.ok(chat.some(m => m.mood));
+    assert.deepEqual(chat.filter(m => m.winner).map(m => m.seat), s.winners);
+    assert.ok(chat.every(m => !m.comment.includes("{")));
+  }
+  return { history, chat };
+}
+const quiet = await play("off"), occasional = await play("normal"), lively = await play("lively");
+assert.deepEqual(quiet.history, occasional.history);
+assert.deepEqual(quiet.history, lively.history);
+assert.deepEqual(await play("lively", true), lively);
+console.log("Banter passed", quiet.history.length, "moves, messages", [quiet, occasional, lively].map(x => x.chat.length));

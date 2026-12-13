@@ -326,7 +326,9 @@
     const human_names = humanNames();
     if (human_names.length === 1) store.set("name", $("#player-name").value.trim());
     store.set("seat", $("#seat").value);
-    return { opponents: lobbySelection.slice(), human_seat: $("#seat").value, seed: seedRaw === "" ? null : Number(seedRaw), human_names };
+    const banter = $("#banter").value;
+    store.set("banter", banter);
+    return { banter, opponents: lobbySelection.slice(), human_seat: $("#seat").value, seed: seedRaw === "" ? null : Number(seedRaw), human_names };
   }
 
   function showLobby() {
@@ -360,8 +362,11 @@
     $("#leave-btn").hidden = false;
     $("#gameover").hidden = true;
     clearBubbles();
-    $("#chat-panel").hidden = !st.players.some(p => p.local_ai);
-    $("#chat-panel h2").textContent = store.get("localAI", {}).talk === false ? "Local AI" : "Table talk";
+    const localAI = st.players.some(p => p.local_ai);
+    $("#chat-panel").hidden = !localAI && !st.can_chat && !st.chat?.length && !st.last_words;
+    $("#chat-form .muted").textContent = localAI ? "Saved in this browser and shared with local AI."
+      : "Offline replies · Try saying hello or daring a bot.";
+    $("#chat-panel h2").textContent = localAI && store.get("localAI", {}).talk === false ? "Local AI" : "Table talk";
     setupChat(st);
     $("#chat").replaceChildren();
     $("#chat-status").textContent = "";
@@ -670,12 +675,12 @@
     }
   }
 
-  function appendChat({ seat, turn, comment, bust, human, winner }) {
+  function appendChat({ seat, turn, comment, bust, human, winner, mood }) {
     const list = $("#chat");
     const follow = list.scrollHeight - list.scrollTop - list.clientHeight < 24;
     const p = seat === null ? { name: "Spectator", avatar_url: "avatars/human.svg" } : player(seat);
     list.append(el("li", { class: human ? "human-chat" : "", "data-winner": winner ? seat : null }, avatarImg(p.avatar_url, ""),
-      el("div", {}, el("strong", {}, p.name), el("span", { class: "muted tiny" }, winner ? " · Last word" : ` · Turn ${turn}${bust ? " · Bust" : ""}`),
+      el("div", {}, el("strong", {}, p.name), el("span", { class: "muted tiny" }, winner ? " · Last word" : ` · Turn ${turn}${bust ? " · Bust" : ""}${mood ? " · " + mood : ""}`),
         el("div", {}, comment))));
     if (list.childElementCount > 400) list.firstElementChild.remove();
     if (follow) list.scrollTop = list.scrollHeight;
@@ -790,8 +795,8 @@
         const step = res.step;
         if (current.local_ai) {
           $("#chat-status").textContent = step.agent_error ? `${current.name} couldn't answer and played a fallback move.` : "";
-          if (step.chat) appendChat(step.chat);
         }
+        if (step.chat) appendChat(step.chat);
         // 1) show which dice the bot keeps
         const before = tableFromState(S);
         if (f > 0) {
@@ -1060,6 +1065,7 @@
     hints.addEventListener("change", () => { settings.hints = hints.checked; store.set("hints", hints.checked); if (!hints.checked) hint = null; if (S) renderAll(); });
 
     $("#human-count").addEventListener("change", setupHumans);
+    $("#banter").value = store.get("banter", "normal");
     $("#seat").value = store.get("seat", "random");
     setupHumans();
     $("#chat-form").addEventListener("submit", sendChat);
