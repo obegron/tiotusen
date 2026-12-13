@@ -313,7 +313,7 @@ kbd {
 
 .bubble .comment { font-style: italic; margin-top: 4px; }
 
-#options, .setup-fields, .start-panel { display: contents; }
+#options, #human-names, .setup-fields, .start-panel { display: contents; }
 #options-btn, .entry-short, .persona:not(.selected) .count { display: none; }
 .setup .section-title { order: -2; }
 .table-preview { order: -1; }
@@ -365,7 +365,7 @@ kbd {
     background: var(--bg2); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px #0004;
   }
   .table-preview { flex-wrap: nowrap; overflow-x: auto; gap: 6px; min-height: 0; }
-  .seat-chip:first-child, .table-preview.empty { display: none; }
+  .table-preview.empty { display: none; }
   .seat-chip, .clear-seats { flex: none; }
   .seat-chip.removable { padding: 0 0 0 5px; gap: 4px; }
   .chip-x { width: 44px; height: 44px; }

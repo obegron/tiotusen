@@ -50,20 +50,27 @@
 
     <section class="lobby-grid">
       <div>
-        <h2 class="section-title">Opponents <span class="muted" id="opp-count"></span></h2>
+        <h2 class="section-title">Bots <span class="muted" id="opp-count"></span></h2>
         <div id="persona-grid" class="persona-grid"><div class="muted">Loading personas…</div></div>
       </div>
       <aside class="setup card">
         <h2 class="section-title">Your table</h2>
         <div class="setup-fields">
-          <label class="field"><span>Your name</span><input id="player-name" maxlength="24" placeholder="You"></label>
-          <label class="field"><span>Your seat</span>
-            <select id="seat">
-              <option value="random">Random</option>
-              <option value="first">First to roll</option>
-              <option value="last">Last to roll</option>
+          <label class="field"><span>Human players</span>
+            <select id="human-count">
+              <option value="0">0 · Watch bots</option>
+              <option selected>1</option><option>2</option><option>3</option>
+              <option>4</option><option>5</option><option>6</option>
             </select>
           </label>
+          <label class="field" id="seat-field"><span>Human seats</span>
+            <select id="seat">
+              <option value="random">Random</option>
+              <option value="first">First</option>
+              <option value="last">Last</option>
+            </select>
+          </label>
+          <div id="human-names"></div>
           <details class="field">
             <summary>Advanced</summary>
             <label class="field"><span>Dice seed (optional)</span><input id="seed" inputmode="numeric" placeholder="random"></label>
@@ -180,6 +187,7 @@
   </div>
 
   <script src="records.js"></script>
+  <script src="v32.js"></script>
   <script src="engine.js"></script>
   <script src="mobile.js"></script>
   <script src="app.js"></script>

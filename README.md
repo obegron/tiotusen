@@ -1,6 +1,6 @@
 # TioTusen
 
-A dice game for one human and up to five computer opponents.
+Choose two to six players in any mix of humans and bots. Share a device for human turns or set human players to zero to watch a bot game.
 Race to 10,000 points, bank at least 1,000 to get on the board, and decide
 when to risk your pot for another roll. Games and table records stay on the device.
 
@@ -35,3 +35,7 @@ node tests/test_engine.mjs
 ## Releases
 
 Tagged releases publish a signed APK on [GitHub Releases](https://github.com/obegron/tiotusen/releases). Changes to `web/` on `main` deploy automatically to GitHub Pages.
+
+### Browser challenger
+
+Select **Siv, The Socialite** to play V32 alongside Tio. Her 77,500-update network uses a specialized branch at five and six seats. The browser fetches her 6.2 MB weight file on first use. V32 is excluded from the Android build. The engine tests compare its move choices and scores with Python on the same game positions.

@@ -5,9 +5,12 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
+await import(join(here, "..", "web", "v32.js"));
 await import(join(here, "..", "web", "engine.js"));
 const T = globalThis.TioLocal;
+let v32Loads = 0;
 T.setLoader(async (p, bin) => {
+  if (p.includes("v32_siv_77500")) v32Loads++;
   const buf = readFileSync(join(here, "..", "web", p));
   return bin ? buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) : JSON.parse(buf.toString());
 });
@@ -20,6 +23,13 @@ check(NUM_ACTIONS === 228, `NUM_ACTIONS ${NUM_ACTIONS}`);
 const cases = JSON.parse(readFileSync(join(here, "testcases.json")));
 const bots = {};
 for (const p of ["tio", "lillan", "sixten", "gambler", "farmor"]) bots[p] = await createBot(p, 0);
+
+const refs = JSON.parse(readFileSync(join(here, "v32_moves.json")));
+check(v32Loads === 0, "V32 should load only when selected");
+bots.v32 = await createBot("v32", 0);
+await createBot("v32", 1);
+check(v32Loads === 1, "V32 weights should be shared");
+check(refs.length === cases.length, "V32 fixture count");
 
 // Märta samples different risks, but never sacrifices points for the same roll.
 const marta = await createBot("marta", 42);
@@ -74,6 +84,8 @@ for (const [ci, c] of cases.entries()) {
     final_turns_remaining: c.final_turns_remaining, pot: c.pot, has_bonus: c.has_bonus,
     bonus_pending: c.bonus_pending, dice: c.dice, saved: c.saved,
   });
+  c.actions.v32 = refs[ci].action;
+  c.moves.v32 = refs[ci].moves;
   for (const [p, want] of Object.entries(c.actions)) {
     const got = bots[p].chooseAction(g);
     nAct++;
@@ -92,10 +104,15 @@ console.log(`${cases.length} positions, ${nAct} decisions, max win-prob diff ${m
 // Full games through the API, bots only on the other seats.
 const t1 = performance.now();
 let games = 0;
-for (let i = 0; i < 4; i++) {
-  let st = await T.api("POST", "games", { opponents: ["tio", "marta", "lasse", "farmor", "gambler"].slice(0, 1 + i), human_seat: "last", seed: i });
+for (let i = 0; i < 7; i++) {
+  const count = [1, 1, 1, 1, 0, 3, 6][i];
+  const config = i < 4 ? {} : { human_names: Array(count).fill("Alex"), opponents: Array(6 - count).fill("farmor") };
+  let st = await T.api("POST", "games", { opponents: ["tio", "marta", "lasse", "farmor", "gambler"].slice(0, 1 + i), human_seat: "last", seed: i, ...config });
+  check(st.players.filter(p => p.is_human).length === count, "human count");
+  check(new Set(st.players.map(p => p.name)).size === st.players.length, "unique names");
   let guard = 0;
   while (!st.terminal && guard++ < 5000) {
+    check(st.is_human_turn === st.players[st.active_player].is_human, "turn owner");
     if (st.is_human_turn) {
       if (st.bonus_pending) st = (await T.api("POST", `games/${st.id}/action`, { action: "roll" })).state;
       else {

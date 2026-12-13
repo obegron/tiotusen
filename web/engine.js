@@ -631,6 +631,7 @@
       blurb: "Knows the odds as well as Tio, but always believes the next roll is the one. Busts a lot, banks big.",
       style: "Calculated risk-taker", model: "V31 champion network with a +1.8% win-chance bias toward rolling again" },
   ];
+  if (root.V32Web) PERSONAS.splice(1, 0, root.V32Web.persona);
   const personaById = (id) => PERSONAS.find((p) => p.id === id);
   function personaDicts() {
     return PERSONAS.map((p, i) => [p, i]).sort((a, b) => b[0].strength - a[0].strength || a[1] - b[1]).map(([p]) => ({
@@ -649,7 +650,9 @@
   function loadModel(kind, name) {
     const key = `${kind}:${name}`;
     if (!modelCache.has(key)) {
-      const p = kind === "value"
+      const p = name === root.V32Web?.persona.source
+        ? loader(`models/${name}.bin`, true).then(b => new root.V32Web.Challenger(b, ValueNet))
+        : kind === "value"
         ? Promise.all([loader(`models/${name}.json`, false), loader(`models/${name}.bin`, true)]).then(([m, b]) => new ValueNet(m, b))
         : loader(`models/${name}.json`, false);
       p.catch(() => modelCache.delete(key));
@@ -692,32 +695,33 @@
   const fmtNum = (n) => Number(n).toLocaleString("en-US");
 
   class Session {
-    static async create(opponents, humanSeat, seed, name) {
-      if (!opponents.length) throw new ApiError("Pick at least one opponent.");
-      if (opponents.length > MAX_PLAYERS - 1) throw new ApiError(`At most ${MAX_PLAYERS - 1} opponents.`);
+    static async create(opponents, humanSeat, seed, name, names = [name]) {
+      if (!Array.isArray(names) || !names.every(x => typeof x === "string")) throw new ApiError("human_names must be a list of names.");
+      const n = opponents.length + names.length;
+      if (n < 2 || n > MAX_PLAYERS) throw new ApiError(`Choose 2–${MAX_PLAYERS} players including bots.`);
       for (const pid of opponents) if (!personaById(pid)) throw new ApiError(`Unknown persona '${pid}'.`);
-      const n = opponents.length + 1;
-      const rng = new Rng(seed);
-      let seat;
-      if (humanSeat === null || humanSeat === undefined || humanSeat === "random" || humanSeat === "") seat = rng.int(0, n);
-      else if (humanSeat === "first") seat = 0;
-      else if (humanSeat === "last") seat = n - 1;
-      else {
-        seat = Number.parseInt(humanSeat, 10);
-        if (Number.isNaN(seat)) throw new ApiError("human_seat must be an integer, 'first', 'last' or 'random'.");
-        if (seat < 0 || seat >= n) throw new ApiError(`human_seat must be between 0 and ${n - 1}.`);
+      names = names.map((x, i) => x.trim().slice(0, 24) || (names.length === 1 ? "You" : `Player ${i + 1}`));
+      const humans = new Map();
+      if (humanSeat == null || humanSeat === "random" || humanSeat === "") {
+        const rng = new Rng(seed);
+        const open = Array.from({ length: n }, (_, i) => i);
+        for (const player of names) humans.set(open.splice(rng.int(0, open.length), 1)[0], player);
+      } else {
+        const start = humanSeat === "first" ? 0 : humanSeat === "last" ? opponents.length : Number(humanSeat);
+        if (!Number.isInteger(start) || start < 0 || start > opponents.length) throw new ApiError("Human seats must fit at the table.");
+        names.forEach((player, i) => humans.set(start + i, player));
       }
       const s = new Session();
       s.id = Array.from({ length: 12 }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("");
       s.seed = seed;
-      s.config = { opponents: opponents.slice(), human_seat: humanSeat, seed, name };
-      s.human_seat = seat;
+      s.config = { opponents: opponents.slice(), human_seat: humanSeat, seed, name, human_names: names };
+      s.human_seat = names.length === 1 ? humans.keys().next().value : null;
       s.players = [];
       const personas = Object.fromEntries(personaDicts().map((p) => [p.id, p]));
       const it = opponents[Symbol.iterator]();
       for (let i = 0; i < n; i++) {
-        if (i === seat) {
-          s.players.push({ seat: i, name: name || "You", persona_id: null, title: "Human", is_human: true,
+        if (humans.has(i)) {
+          s.players.push({ seat: i, name: humans.get(i), persona_id: null, title: "Human", is_human: true,
             avatar_url: "avatars/human.svg", accent: "#3d7bd9", strength: null, can_think: false });
           continue;
         }
@@ -725,8 +729,13 @@
         s.players.push({ seat: i, name: p.name, persona_id: p.id, title: p.title, is_human: false,
           avatar_url: p.avatar_url, accent: p.accent, strength: p.strength, can_think: p.can_think });
       }
-      const seen = {};
-      for (const pl of s.players) { seen[pl.name] = (seen[pl.name] || 0) + 1; if (seen[pl.name] > 1) pl.name = `${pl.name} ${seen[pl.name]}`; }
+      const seen = new Set();
+      for (const pl of s.players) {
+        const base = pl.name;
+        let suffix = 2;
+        while (seen.has(pl.name)) pl.name = `${base} ${suffix++}`;
+        seen.add(pl.name);
+      }
       await s._makeBots();
       s.events = [];
       s.seq = 0;
@@ -783,7 +792,7 @@
     }
     state(includeLog) {
       const g = this.game;
-      const human = !g.terminal && g.active_player === this.human_seat;
+      const human = !g.terminal && this.players[g.active_player].is_human;
       const st = {
         id: this.id, seq: this.seq, config: this.config, target: TARGET_SCORE, entry_score: ENTRY_SCORE,
         num_players: g.num_players,
@@ -821,7 +830,7 @@
     humanAction(indices, action) {
       const g = this.game;
       if (g.terminal) throw new ApiError("The game is over.", 409);
-      if (g.active_player !== this.human_seat) throw new ApiError("It's not your turn.", 409);
+      if (!this.players[g.active_player].is_human) throw new ApiError("It's not your turn.", 409);
       if (action !== "roll" && action !== "bank") throw new ApiError("action must be 'roll' or 'bank'.");
       const before = this.seq;
       if (g.bonus_pending) {
@@ -842,7 +851,7 @@
       const act = encodeAction(counts, roll);
       if (!g.actionMasks()[act]) {
         const potAfter = g.pot + scoreCounts(counts);
-        if (!roll && !g.entered[this.human_seat]) {
+        if (!roll && !g.entered[g.active_player]) {
           throw new ApiError(`You can't bank yet: you need ${fmtNum(ENTRY_SCORE)} points in a single turn to get on the board (this would bank ${fmtNum(potAfter)}). Keep rolling!`);
         }
         throw new ApiError("That move isn't legal right now.");
@@ -855,7 +864,7 @@
       const g = this.game;
       if (g.terminal) throw new ApiError("The game is over.", 409);
       const seat = g.active_player;
-      if (seat === this.human_seat) throw new ApiError("It's the human player's turn.", 409);
+      if (this.players[seat].is_human) throw new ApiError("It's the human player's turn.", 409);
       const bot = this.bots[seat];
       let moves = [], action;
       if (bot.evaluateMoves) {
@@ -880,7 +889,7 @@
 
     async hint() {
       const g = this.game;
-      if (g.terminal || g.active_player !== this.human_seat) throw new ApiError("Hints are only available on your turn.", 409);
+      if (g.terminal || !this.players[g.active_player].is_human) throw new ApiError("Hints are only available on your turn.", 409);
       if (!this.hint_bot) this.hint_bot = await createBot(HINT_PERSONA, 0);
       const moves = this.hint_bot.evaluateMoves(g);
       const ranked = moves.slice().sort((a, b) => b[1] - a[1]);
@@ -933,7 +942,7 @@
       if (seed === "" || seed === null || seed === undefined) seed = null;
       else { seed = Number.parseInt(seed, 10); if (Number.isNaN(seed)) throw new ApiError("seed must be an integer."); }
       const name = String(body.name || "You").slice(0, 24);
-      const s = await Session.create(opponents, body.human_seat === undefined ? "random" : body.human_seat, seed, name);
+      const s = await Session.create(opponents, body.human_seat === undefined ? "random" : body.human_seat, seed, name, body.human_names);
       sessions.set(s.id, s);
       persist(s);
       return s.state(true);

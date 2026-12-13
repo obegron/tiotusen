@@ -16,6 +16,9 @@ work=$(mktemp -d build/work.XXXXXXXX)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/assets" "$work/classes"
 cp -R web "$work/assets/www"
+# Keep the optional browser challenger out of the offline Android bundle.
+mv "$work/assets/www/"{v32.js,models/v32_siv_77500.bin,avatars/v32.svg} "$work/"
+sed -i '/src="v32.js"/d' "$work/assets/www/index.html"
 "$bt/aapt2" compile --dir android/res -o "$work/res.zip"
 args=()
 if [[ $mode == debug ]]; then

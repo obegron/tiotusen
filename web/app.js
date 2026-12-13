@@ -128,6 +128,24 @@
     return s;
   }
 
+  const humanNames = () => Array.from($("#human-names").querySelectorAll("input"),
+    input => input.value.trim() || input.placeholder);
+
+  function setupHumans() {
+    const count = Number($("#human-count").value);
+    const previous = Array.from($("#human-names").querySelectorAll("input"), input => input.value);
+    $("#human-names").replaceChildren(...Array.from({ length: count }, (_, i) => {
+      const label = count === 1 ? "Your name" : `Player ${i + 1}`;
+      const input = el("input", { id: i ? `player-name-${i + 1}` : "player-name", maxlength: 24,
+        placeholder: count === 1 ? "You" : label, oninput: renderLobby });
+      input.value = previous[i] ?? (i ? "" : store.get("name", ""));
+      return el("label", { class: "field" }, el("span", {}, label), input);
+    }));
+    $("#seat-field").hidden = !count;
+    $("#lobby-error").textContent = "";
+    renderLobby();
+  }
+
   function renderLobby() {
     const grid = $("#persona-grid");
     grid.replaceChildren();
@@ -157,11 +175,13 @@
       grid.append(card);
     }
     const n = lobbySelection.length;
-    $("#opp-count").textContent = n ? `· ${n} of 5 picked` : "· pick 1–5";
+    const names = humanNames();
+    const total = n + names.length;
+    $("#opp-count").textContent = `· ${n} of ${6 - names.length} picked`;
     const preview = $("#table-preview");
-    preview.classList.toggle("empty", !n);
+    preview.classList.toggle("empty", !total);
     preview.replaceChildren(
-      el("span", { class: "seat-chip" }, avatarImg("avatars/human.svg", ""), $("#player-name").value || "You"),
+      ...names.map(name => el("span", { class: "seat-chip" }, avatarImg("avatars/human.svg", ""), name)),
       ...lobbySelection.map((id, i) => {
         const p = personas.find((x) => x.id === id);
         return el("span", { class: "seat-chip removable", title: `Remove ${p.name}` },
@@ -169,13 +189,14 @@
           el("button", { class: "chip-x", title: `Remove ${p.name}`, "aria-label": `Remove ${p.name}`,
             onclick: () => removeSeat(i) }, "×"));
       }),
-      ...(n ? [el("button", { class: "clear-seats", onclick: clearOpponents }, "Clear all")] : []));
+      ...(n ? [el("button", { class: "clear-seats", onclick: clearOpponents }, "Clear bots")] : []));
     const btn = $("#start-btn");
-    btn.disabled = n === 0;
-    btn.textContent = n === 0 ? "Choose at least one opponent" : `Start game · ${n + 1} players`;
+    btn.disabled = total < 2 || total > 6;
+    btn.textContent = total < 2 ? "Choose at least 2 players" : total > 6 ? "Remove bots to fit 6 seats"
+      : `${names.length ? "Start" : "Watch"} game · ${total} players`;
   }
   function addOpponent(id) {
-    if (lobbySelection.length >= 5) { $("#lobby-error").textContent = "At most 5 opponents (6 players)."; return; }
+    if (lobbySelection.length + humanNames().length >= 6) { $("#lobby-error").textContent = "The table seats 6 players."; return; }
     $("#lobby-error").textContent = "";
     lobbySelection.push(id);
     renderLobby();
@@ -213,10 +234,10 @@
 
   function lobbyConfig() {
     const seedRaw = $("#seed").value.trim();
-    const name = $("#player-name").value.trim() || "You";
-    store.set("name", name);
+    const human_names = humanNames();
+    if (human_names.length === 1) store.set("name", $("#player-name").value.trim());
     store.set("seat", $("#seat").value);
-    return { opponents: lobbySelection.slice(), human_seat: $("#seat").value, seed: seedRaw === "" ? null : Number(seedRaw), name };
+    return { opponents: lobbySelection.slice(), human_seat: $("#seat").value, seed: seedRaw === "" ? null : Number(seedRaw), human_names };
   }
 
   function showLobby() {
@@ -248,6 +269,7 @@
     $("#stats-btn").hidden = true;
     $("#leave-btn").hidden = false;
     $("#gameover").hidden = true;
+    clearBubbles();
     $("#log").replaceChildren();
     lastLogSeq = 0;
     window.scrollTo(0, 0);
@@ -273,7 +295,7 @@
           avatarImg(p.avatar_url),
           el("div", { style: { minWidth: 0 } },
             el("div", { class: "player-name", title: p.name }, p.name),
-            el("div", { class: "player-title" }, p.is_human ? "You" : p.title))),
+            el("div", { class: "player-title" }, p.is_human && S.human_seat != null ? "You" : p.title))),
         el("div", { class: "player-score" }, "0"),
         el("div", { class: "progress" }, el("div", { style: { width: "0%" } })),
         el("div", { class: "badges" }));
@@ -360,7 +382,7 @@
         `${t.final_turns_remaining} last turn${t.final_turns_remaining === 1 ? "" : "s"} left to beat it.`;
     } else banner.hidden = true;
     const ap = S.players[t.active_player];
-    $("#turn-label").textContent = S.terminal ? "Game over" : ap.is_human ? "Your turn" : `${ap.name}'s turn`;
+    $("#turn-label").textContent = S.terminal ? "Game over" : ap.is_human && S.human_seat != null ? "Your turn" : `${ap.name}'s turn`;
   }
 
   function renderSnapshot(t, opts = {}) {
@@ -393,7 +415,7 @@
       if (!S.is_human_turn) msg.textContent = "";
       return;
     }
-    const me = S.players[S.human_seat];
+    const me = S.players[S.active_player];
     if (S.bonus_pending) {
       bestBtn.disabled = true;
       hintBtn.disabled = false;
@@ -754,7 +776,7 @@
     title.replaceChildren(
       avatarImg(w.avatar_url, ""),
       el("h2", {}, humanWon ? (winners.length > 1 ? "A shared victory!" : "You win!") : `${winners.map((x) => x.name).join(" & ")} win${winners.length > 1 ? "" : "s"}`),
-      el("div", { class: "muted" }, S.truncated ? "The game hit the turn limit." : humanWon ? "Ten thousand and change. Well rolled." : "Better luck next time."));
+      el("div", { class: "muted" }, S.truncated ? "The game hit the turn limit." : humanWon ? "Ten thousand and change. Well rolled." : S.human_seat == null ? `${fmt(w.score)} points` : "Better luck next time."));
     const ranking = S.players.slice().sort((a, b) => b.score - a.score);
     $("#go-standings").replaceChildren(...ranking.map((p, k) =>
       el("li", { class: S.winners.includes(p.seat) ? "win" : "" },
@@ -843,9 +865,9 @@
     think.addEventListener("change", () => { settings.think = think.checked; store.set("think", think.checked); if (!think.checked) clearBubbles(); });
     hints.addEventListener("change", () => { settings.hints = hints.checked; store.set("hints", hints.checked); if (!hints.checked) hint = null; if (S) renderAll(); });
 
-    $("#player-name").value = store.get("name", "");
+    $("#human-count").addEventListener("change", setupHumans);
     $("#seat").value = store.get("seat", "random");
-    $("#player-name").addEventListener("input", renderLobby);
+    setupHumans();
     $("#start-btn").addEventListener("click", () => startGame(lobbyConfig()));
     $("#roll-btn").addEventListener("click", () => act("roll"));
     $("#bank-btn").addEventListener("click", () => act("bank"));

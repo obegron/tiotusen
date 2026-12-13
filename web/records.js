@@ -46,7 +46,9 @@
     } else {
       book.finished.push(id);
       const top = Math.max(...players.map(p => p.score));
+      const solo = players.filter(p => p.is_human).length === 1;
       for (const p of players) {
+        if (p.is_human && !solo) continue;
         const key = p.is_human ? "you" : p.persona_id;
         const r = book.players[key] ||= { wins: 0, losses: 0, ties: 0 };
         const won = winners.includes(p.seat);
