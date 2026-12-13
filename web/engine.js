@@ -748,7 +748,7 @@
       s.game.reset({ starting_player: 0 });
       return s;
     }
-    async _makeBots(memory) {
+    async _makeBots(memory, spoken) {
       this.bots = {};
       for (const pl of this.players) {
         if (pl.is_human) continue;
@@ -762,7 +762,7 @@
           (!this.players.some(p => p.local_ai) || root.TioAI?.talkEnabled())) {
         try {
           const lines = await loader("talk-lines.json", false);
-          this.banter = new root.TioBanter(lines, this.players, mode, this.seed ?? this.id, memory);
+          this.banter = new root.TioBanter(lines, this.players, mode, this.seed ?? this.id, memory, spoken);
         } catch (error) {
           console.warn("Bot banter unavailable", error);
         }
@@ -770,14 +770,15 @@
     }
     toJSON() {
       return { id: this.id, seed: this.seed, config: this.config, human_seat: this.human_seat, players: this.players,
-        banterMemory: this.banter?.memory, chat: this.chat, events: this.events.slice(-150), seq: this.seq, game: this.game.toJSON(), touched: Date.now() };
+        banterMemory: this.banter?.memory, spoken: this.banter ? [...this.banter.spoken] : undefined,
+        chat: this.chat, events: this.events.slice(-150), seq: this.seq, game: this.game.toJSON(), touched: Date.now() };
     }
     static async fromJSON(o) {
       const s = new Session();
       Object.assign(s, { id: o.id, seed: o.seed, config: o.config, human_seat: o.human_seat, players: o.players, chat: o.chat || [], events: o.events, seq: o.seq });
       s.game = DuelGame.fromJSON(o.game);
       s.game.on_event = (k, d) => s._onEvent(k, d);
-      await s._makeBots(o.banterMemory);
+      await s._makeBots(o.banterMemory, o.spoken ?? s.chat.map(m => m.line).filter(Boolean));
       return s;
     }
 

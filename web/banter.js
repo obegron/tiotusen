@@ -2,11 +2,13 @@
 ((root) => {
   "use strict";
   class Banter {
-    constructor(lines, players, mode, seed, memory) {
+    constructor(lines, players, mode, seed, memory, history = []) {
       this.lines = lines;
       this.players = players;
       this.mode = mode;
       this.seed = seed;
+      // Remember templates even after the visible chat rolls past 400 messages.
+      this.spoken = new Set(history);
       this.memory = memory || players.map(() => ({ run: 0, rival: null, passed: 0, lost: 0 }));
     }
 
@@ -42,7 +44,7 @@
       return "Settled";
     }
 
-    // Stateless variety survives reloads. A fixed game seed also reproduces speech.
+    // The seed determines timing and breaks ties between eligible lines.
     draw(turn, seat, tag) {
       let x = 2166136261;
       for (const c of [this.seed, turn, seat, tag].join("/")) x = Math.imul(x ^ c.charCodeAt(0), 16777619);
@@ -50,15 +52,30 @@
       return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
     }
 
-    line(seat, turn, topic, chat, target = null, mood = "") {
+    line(seat, turn, topic, target = null, mood = "") {
       const id = this.players[seat].persona_id;
       const voice = this.lines[id];
       if (!voice) return null;
       const pool = voice[topic] || this.lines.common[topic];
-      const used = new Set(chat.slice(-24).map(m => m.line));
-      const fresh = pool.filter(t => !used.has(t));
+      const fresh = pool.filter(t => !this.spoken.has(t));
       if (!fresh.length) return null;
-      const line = fresh[Math.floor(this.draw(turn, seat, topic) * fresh.length)];
+
+      // Prefer lines that haven't come up in recent games, including rematches.
+      // Shared topics use one history across all personalities.
+      const key = "tiotusen.banter." + (voice[topic] ? id : "common") + "." + topic;
+      let recent = [];
+      try {
+        const saved = JSON.parse(root.localStorage.getItem(key));
+        if (Array.isArray(saved)) recent = saved.filter(t => pool.includes(t));
+      } catch { /* Per-game memory also works without storage. */ }
+      const unseen = fresh.filter(t => !recent.includes(t));
+      const choices = unseen.length ? unseen :
+        recent.filter(t => fresh.includes(t)).slice(0, Math.ceil(fresh.length / 2));
+      const line = choices[Math.floor(this.draw(turn, seat, topic) * choices.length)];
+      this.spoken.add(line);
+      try {
+        root.localStorage.setItem(key, JSON.stringify([...recent.filter(t => t !== line), line]));
+      } catch { /* Cross-game variety is optional. */ }
       const name = target === null ? "" : this.players[target].name;
       const address = name && name !== "You" ? name + "! " : "";
       const m = this.memory[seat];
@@ -124,7 +141,7 @@
       if (!voice) return null;
       const turn = g.turns_completed + 1, mood = this.mood(g, seat), m = this.memory[seat];
       const last = chat[chat.length - 1];
-      const say = (topic, target) => this.line(seat, turn, topic, chat, target, mood);
+      const say = (topic, target) => this.line(seat, turn, topic, target, mood);
       const often = (tag, chance) => this.mode === "lively" || this.draw(turn, seat, tag) < chance;
       if (last?.human && turn - last.turn <= 1) {
         const text = last.comment.toLowerCase();
@@ -167,11 +184,11 @@
         for (let k = 1; k < this.players.length; k++) {
           const rival = (seat + k) % this.players.length;
           if (!this.lines[this.players[rival].persona_id]) continue;
-          return this.line(rival, turn, boast ? "tease" : "sympathy", chat, seat, "Sidelines");
+          return this.line(rival, turn, boast ? "tease" : "sympathy", seat, "Sidelines");
         }
       }
       if (voice && lost >= 500 && (boast || this.mode === "lively" || this.draw(turn, seat, "ouch") < .55)) {
-        return this.line(seat, turn, "bust", chat, null, "Rattled");
+        return this.line(seat, turn, "bust", null, "Rattled");
       }
       return null;
     }

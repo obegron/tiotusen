@@ -16,6 +16,21 @@ async function engine(version) {
 }
 
 const lines = await load("talk-lines.json");
+// A crowded table must not reset a voice's history. A rematch can use
+// every line again, but should prefer ones we haven't heard yet.
+const drivers = Array.from({ length: 2 }, () => ({ persona_id: "lasse", name: "Lasse" }));
+const heard = new Set();
+for (const _ of lines.lasse.rattled) {
+  const match = new TioBanter(lines, drivers, "lively", 12);
+  const quote = match.line(0, 96, "rattled").line;
+  assert.ok(!heard.has(quote));
+  heard.add(quote);
+}
+const resumed = new TioBanter(lines, drivers, "lively", 12, undefined, [...heard]);
+assert.equal(resumed.line(1, 200, "rattled"), null);
+assert.ok(resumed.line(1, 201, "bust"));
+assert.ok(new TioBanter(lines, drivers, "lively", 12).line(0, 96, "rattled"));
+
 const players = [{ persona_id: "gambler", name: "Gunnar" }, { persona_id: "farmor", name: "Farmor" }];
 const b = new TioBanter(lines, players, "lively", 10);
 const g = { turns_completed: 4, num_players: 2, scores: [1500, 1200], trigger_player: null, has_bonus: false };
@@ -81,6 +96,8 @@ async function play(banter, reload = false) {
   if (banter === "off") assert.deepEqual(chat, []);
   else {
     assert.ok(chat.some(m => m.mood));
+    const templates = chat.map(m => m.line).filter(Boolean);
+    assert.equal(new Set(templates).size, templates.length);
     assert.deepEqual(chat.filter(m => m.winner).map(m => m.seat), s.winners);
     assert.ok(chat.every(m => !m.comment.includes("{")));
   }

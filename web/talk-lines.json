@@ -2,15 +2,27 @@
   "common": {
     "loss": [
       "I’m still thinking about those {lost} points I lost.",
-      "Anyone else still seeing that {lost} vanish?"
+      "Anyone else still seeing that {lost} vanish?",
+      "I had plans for that {lost}.",
+      "I keep replaying that roll for {lost}.",
+      "Losing {lost} in one go leaves a mark.",
+      "I’m trying to forget what {lost} looked like.",
+      "I can almost hear those {lost} points laughing."
     ],
     "slump": [
       "{count} busts in a row. Do we have any other dice?",
-      "That’s {count} turns without banking. Time to break the spell."
+      "That’s {count} turns without banking. Time to break the spell.",
+      "That’s {count} blanks on my scorecard in a row.",
+      "I’d love to end this run at {count} busts.",
+      "After {count} busts I’d take a very small win.",
+      "I counted {count} busts. Please tell me I counted wrong."
     ],
     "run": [
       "I’ve banked {count} turns in a row. Who’s counting?",
-      "{count} good turns on the trot. I’m keeping these dice."
+      "{count} good turns on the trot. I’m keeping these dice.",
+      "Make that {count} turns with points in the bank.",
+      "I’ve brought something home {count} times running.",
+      "I’m liking this run of {count}."
     ],
     "thanks": [
       "Cheers!",
@@ -30,12 +42,21 @@
     "defend": [
       "I quite like it up here.",
       "Everyone’s watching my score now.",
-      "I can hear footsteps behind me."
+      "I can hear footsteps behind me.",
+      "Nobody touch my spot.",
+      "It’s a long way down from here.",
+      "I wonder how long I can hold this.",
+      "I’d like to keep things in this order."
     ],
     "chase": [
       "Leave some points for me!",
       "That’s quite a gap you’ve opened up.",
-      "I can still catch you."
+      "I can still catch you.",
+      "I’ve got some ground to cover.",
+      "You’re making me work for this.",
+      "I’m coming after that score.",
+      "I could use a big turn to close that gap.",
+      "I’ve got my eye on your total."
     ],
     "rematch": [
       "Deal. Same seats?",
@@ -83,7 +104,13 @@
       "Well that aged like milk.",
       "Let’s leave that out of the highlights.",
       "Let’s skip the replay.",
-      "I’ll have a quiet word with the dice."
+      "I’ll have a quiet word with the dice.",
+      "That was beneath me.",
+      "I’ll take questions after the game.",
+      "A rare lapse in judgement.",
+      "I believe the technical term is “oops”.",
+      "I’ll sign autographs later.",
+      "I was rather fond of that pot."
     ],
     "tease": [
       "Loud boast, quiet dice. Classic.",
@@ -97,7 +124,9 @@
     "passed": [
       "Enjoy that. I'll take my time.",
       "Bold move. Let's see if it holds.",
-      "I remember lending you that spot."
+      "I remember lending you that spot.",
+      "I see you’ve been practising.",
+      "I’ll have that place back shortly."
     ],
     "hot": [
       "Six for six. I love this game."
@@ -141,12 +170,21 @@
     "rattled": [
       "I’m going to need a moment with my coach.",
       "One moment. Adjusting the crown.",
-      "That was an expensive lesson."
+      "That was an expensive lesson.",
+      "The crown feels a little tight today.",
+      "Time to get back to basics.",
+      "I’m going to need a quieter room.",
+      "I might have to start concentrating.",
+      "This is testing my composure.",
+      "I’d like a minute off the record."
     ],
     "streak": [
       "I could do this in my sleep.",
       "I’m finding my rhythm.",
-      "These things tend to add up."
+      "These things tend to add up.",
+      "Form is a lovely thing.",
+      "A champion likes a little consistency.",
+      "Everything seems to be in order."
     ],
     "hold": [
       "I set the mark. It held.",
@@ -190,7 +228,13 @@
       "I should start charging admission for that disaster.",
       "Who invited that die?",
       "Everyone look over there for a second.",
-      "Well, at least I got a reaction."
+      "Well, at least I got a reaction.",
+      "Did the whole table see that?",
+      "That’s one way to get everyone talking.",
+      "Well, that cleared the dance floor.",
+      "I was hoping for a different kind of gasp.",
+      "I’ll laugh about this at the next party.",
+      "I think I just became the entertainment."
     ],
     "tease": [
       "Loud boasts, quiet consequences. Lovely combo.",
@@ -206,7 +250,9 @@
     "passed": [
       "Enjoy the spotlight, I already packed a comeback.",
       "You're welcome for the confidence boost, by the way.",
-      "You slipped right past me in front of everyone!"
+      "You slipped right past me in front of everyone!",
+      "You could have waved on the way by!",
+      "Save me a seat up there."
     ],
     "hot": [
       "Every die singing my name, I tell you.",
@@ -252,12 +298,21 @@
     "rattled": [
       "Someone distract me before I start counting what I lost.",
       "Can someone else tell a joke for a minute?",
-      "I could use a little cheering section."
+      "I could use a little cheering section.",
+      "Anyone fancy swapping seats for luck?",
+      "I could do with a friendly face right now.",
+      "Someone tell me a distracting story.",
+      "I’m going to smile until the dice believe me.",
+      "Has anyone got a good pep talk?",
+      "I’m starting to miss being the one who laughs."
     ],
     "streak": [
       "Keep the party going!",
       "I do love a good run in good company.",
-      "Somebody start a slow clap."
+      "Somebody start a slow clap.",
+      "This is my kind of evening!",
+      "I could keep this party going all night.",
+      "I like the way this table treats me."
     ],
     "hold": [
       "I set the score and got a whole show for free.",
@@ -301,7 +356,13 @@
       "That's going straight in the family album.",
       "Oh crumbs. The whole tin.",
       "Well, there goes Sunday’s best pudding.",
-      "I’m going to need a bigger biscuit."
+      "I’m going to need a bigger biscuit.",
+      "That’s a fine mess for a clean table.",
+      "Straight down the sink.",
+      "Oh dear. I’d already spent those points.",
+      "Well, there’s no putting that egg back together.",
+      "That one takes the cake.",
+      "There goes the good china."
     ],
     "tease": [
       "All that talk and the dice said otherwise.",
@@ -315,7 +376,9 @@
     ],
     "passed": [
       "Enjoy it while the kettle is still warm.",
-      "I saw you sneak past, dear."
+      "I saw you sneak past, dear.",
+      "I’ll be right behind you with the rolling pin.",
+      "Well, look who jumped the queue."
     ],
     "hot": [
       "Six dice and not one word of complaint."
@@ -359,12 +422,21 @@
     "rattled": [
       "I think I’ll put the kettle on.",
       "Pass the tea. I need both hands for this cup.",
-      "I’ll just straighten the tablecloth a moment."
+      "I’ll just straighten the tablecloth a moment.",
+      "I’ve gone and put the milk in the sugar bowl.",
+      "A little sit-down would be lovely. Oh, I am sitting.",
+      "I’ve counted to ten twice now.",
+      "Whose idea was it to play before supper?",
+      "I need a quiet word with my lucky apron.",
+      "I’m down to my last nerve and half a biscuit."
     ],
     "streak": [
       "That’s a lovely little nest egg I’m building.",
       "Little by little, that’s how the tin fills up.",
-      "I could knit a scarf out of this run."
+      "I could knit a scarf out of this run.",
+      "Steady stitches make a fine scarf.",
+      "This is coming along nicely, dear.",
+      "That tin’s getting heavy."
     ],
     "hold": [
       "I put the lid on at {score}. Kept beautifully.",
@@ -408,7 +480,13 @@
       "I handed that one over personally.",
       "There go the shoes.",
       "I take back everything I said about these socks.",
-      "Where’s the part where I get lucky?"
+      "Where’s the part where I get lucky?",
+      "Turns out I can lose that much.",
+      "I was just getting attached to those points.",
+      "Easy come, spectacularly gone.",
+      "Can we all agree I looked confident?",
+      "My luck took the evening off.",
+      "And for my next trick, an empty pot!"
     ],
     "tease": [
       "Gravity is a harsher critic than I am.",
@@ -422,7 +500,9 @@
     ],
     "passed": [
       "Nice bump. I'll take it right back.",
-      "I’ll see your score and raise you."
+      "I’ll see your score and raise you.",
+      "Who let you past the velvet rope?",
+      "I blinked and there you went."
     ],
     "hot": [
       "Every single die heard my calling!"
@@ -466,12 +546,21 @@
     "rattled": [
       "I’d like to change my lucky shirt.",
       "Has anyone seen my rabbit’s foot?",
-      "I’m running out of things to cross."
+      "I’m running out of things to cross.",
+      "Perhaps I’ve been crossing the wrong fingers.",
+      "My lucky charm is on thin ice.",
+      "I’d settle for ordinary luck right now.",
+      "Do these dice know who I am?",
+      "I might be due a change of hat.",
+      "I’ve started making promises to the dice."
     ],
     "streak": [
       "I haven’t missed a payday in a while.",
       "I’d bottle this luck if I could.",
-      "Keep the camera rolling!"
+      "Keep the camera rolling!",
+      "I can’t miss lately!",
+      "Somebody write down what I had for breakfast.",
+      "I’m on speaking terms with fortune again."
     ],
     "hold": [
       "{score} stood up! I never doubted it. Much.",
@@ -515,7 +604,13 @@
       "I have formally withdrawn my thesis on winning.",
       "That goes in the appendix.",
       "I left a minus sign out somewhere.",
-      "Let’s call this a teaching moment."
+      "Let’s call this a teaching moment.",
+      "That’s going to ruin the scale on my graph.",
+      "One very round zero.",
+      "A compelling argument for banking earlier.",
+      "My favourite hypothesis just collapsed.",
+      "I’ll spare you the proof.",
+      "There goes the research grant."
     ],
     "tease": [
       "Hypothesis rejected. Unfortunately for your ego.",
@@ -529,7 +624,9 @@
     ],
     "passed": [
       "A brief anomaly. I will have it back.",
-      "I’ve plotted your little overtaking manoeuvre."
+      "I’ve plotted your little overtaking manoeuvre.",
+      "An interesting change in the rankings.",
+      "I see your line just crossed mine."
     ],
     "hot": [
       "Every single data point aligned. Magnificent.",
@@ -576,12 +673,21 @@
     "rattled": [
       "I may need a larger error margin.",
       "I’d like a second opinion.",
-      "My confidence interval just got wider."
+      "My confidence interval just got wider.",
+      "I’m beginning to question the apparatus.",
+      "I may need a fresh sheet of graph paper.",
+      "Has anyone checked my assumptions?",
+      "My pencil’s down to a stump.",
+      "I’m revising the syllabus.",
+      "A moment while I recalculate."
     ],
     "streak": [
       "A rather pleasing sequence of positive returns.",
       "I’m beginning to suspect a pattern.",
-      "That’s a trend worth plotting."
+      "That’s a trend worth plotting.",
+      "Another point on a very satisfying curve.",
+      "I’d like to preserve these conditions.",
+      "Now this is a useful sample."
     ],
     "hold": [
       "{score} survived peer review.",
@@ -625,7 +731,13 @@
       "I have made worse decisions on a Monday morning.",
       "Well. Seen that one too.",
       "I felt that in the knees.",
-      "There’s a dent in the table from the last time."
+      "There’s a dent in the table from the last time.",
+      "There’s a roll I won’t tell the lads about.",
+      "I walked right into that one.",
+      "Should’ve stayed out fishing.",
+      "Well, I’ve had cheaper lessons.",
+      "Gone before I could put my glasses on.",
+      "That’s a long walk home."
     ],
     "tease": [
       "Those were some very loud words for a quiet bust.",
@@ -640,7 +752,9 @@
     ],
     "passed": [
       "That lead will not survive the next few turns.",
-      "I can still see your tail lights."
+      "I can still see your tail lights.",
+      "I heard you coming a turn too late.",
+      "You’ve got a decent turn of speed there."
     ],
     "hot": [
       "Oh, that is what these old bones still have in them."
@@ -683,12 +797,21 @@
     "rattled": [
       "I’ve had better luck fishing in a bucket.",
       "Might be time to change chairs.",
-      "I’ve sat through colder spells."
+      "I’ve sat through colder spells.",
+      "This table’s got a list to port.",
+      "I’ve a mind to fetch the old dice.",
+      "Bit of a headwind today.",
+      "Patience, old boy. Patience.",
+      "I’ve been staring at my score too long.",
+      "I reckon the dice are testing me."
     ],
     "streak": [
       "Still got it in these old hands.",
       "Hands remember what the head forgets.",
-      "Getting a bit of the old rhythm back."
+      "Getting a bit of the old rhythm back.",
+      "Just like the Thursday league.",
+      "I could get used to this again.",
+      "Old habits paying off."
     ],
     "hold": [
       "Set a mark and make ’em chase it. Still works.",
@@ -731,7 +854,13 @@
       "I've seen better rolls from a sleeping cat.",
       "I’m erasing that one.",
       "That looked easier in my head.",
-      "Can I get partial credit?"
+      "Can I get partial credit?",
+      "Oh! That’s what the warning meant.",
+      "I’m going to need a bigger eraser.",
+      "I got as far as the exciting bit.",
+      "Pretty sure that’s a zero for me.",
+      "I thought I had it that time!",
+      "I can explain. Actually, I can’t."
     ],
     "tease": [
       "All that confidence and gravity said no.",
@@ -744,7 +873,9 @@
     ],
     "passed": [
       "Cute — enjoy that while it lasts.",
-      "Wait, how did you get ahead of me?"
+      "Wait, how did you get ahead of me?",
+      "Wait for me!",
+      "I’m taking notes on how you did that."
     ],
     "hot": [
       "Six for six — I'm basically a wizard."
@@ -787,12 +918,21 @@
     "rattled": [
       "Is there a chapter on recovering from this?",
       "I’m checking my notes again.",
-      "Is it normal to forget how to roll?"
+      "Is it normal to forget how to roll?",
+      "Does anyone have a spare lucky pencil?",
+      "I’m on the wrong page again.",
+      "I could use a hint from the grown-ups.",
+      "I’m starting to doubt my flash cards.",
+      "How long does the awkward bit last?",
+      "I’m trying very hard to look calm."
     ],
     "streak": [
       "Hey, I think I’m getting the hang of it!",
       "I’m giving myself a gold star for this run.",
-      "Look, I can do it more than once!"
+      "Look, I can do it more than once!",
+      "I’m getting a lot of ticks in the good column!",
+      "Is this what it feels like to be good at this?",
+      "I think something just clicked."
     ],
     "hold": [
       "I thought someone would catch me for sure!",
@@ -835,7 +975,13 @@
       "Well that aged like milk in the sun.",
       "Missed the landing.",
       "I may have clipped the barrier.",
-      "I meant to do the first half."
+      "I meant to do the first half.",
+      "There’s a shortcut I won’t take again.",
+      "I think I left the points back at the bend.",
+      "Well, the brakes work.",
+      "That was a very short victory lap.",
+      "Took the scenic route to zero.",
+      "Anyone got a tow rope?"
     ],
     "tease": [
       "Gravity is a harsh and honest coach.",
@@ -849,7 +995,9 @@
     "passed": [
       "Enjoy that while it lasts, truly.",
       "Cute move, let's see if it sticks.",
-      "I’ll catch you on the next bend."
+      "I’ll catch you on the next bend.",
+      "Was that a blur or did you just pass me?",
+      "Save me a spot in your mirrors."
     ],
     "hot": [
       "Six for six, I am on fire."
@@ -893,12 +1041,24 @@
     "rattled": [
       "Maybe I should’ve worn a helmet.",
       "Might take this corner a little wider.",
-      "Where did I put the spare wheel?"
+      "Where did I put the spare wheel?",
+      "Right. Both hands on the wheel.",
+      "Who moved the finish line?",
+      "I’m starting to hear a funny noise under the bonnet.",
+      "That gravel’s still in my shoes.",
+      "Easy on the throttle this time.",
+      "Is that smoke coming from my side?",
+      "A nice straight road would be lovely right now.",
+      "I could use a pit stop.",
+      "I’m running low on excuses."
     ],
     "streak": [
       "That’s a lot of clean landings in a row.",
       "Smooth road all the way so far.",
-      "Getting faster every lap."
+      "Getting faster every lap.",
+      "All green lights lately.",
+      "I think I’ve found the racing line.",
+      "We’re picking up speed now."
     ],
     "hold": [
       "I parked it at {score} and watched the chase.",
