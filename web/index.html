@@ -73,6 +73,7 @@
           <div id="human-names"></div>
           <details class="field">
             <summary>Advanced</summary>
+            <button type="button" class="btn secondary" id="ai-open" hidden>Local AI players · Off</button>
             <label class="field"><span>Dice seed (optional)</span><input id="seed" inputmode="numeric" placeholder="random"></label>
           </details>
         </div>
@@ -126,9 +127,14 @@
 
       <div class="side-col">
         <section id="speaker" class="speaker card" aria-live="polite" hidden></section>
+        <aside id="chat-panel" class="card log" hidden>
+          <h2 class="section-title">Table talk</h2>
+          <ol id="chat" role="log" aria-label="Local AI comments"></ol>
+          <span id="chat-status" class="muted tiny" role="status"></span>
+        </aside>
         <button class="btn ghost" data-stats>View stats</button>
         <aside class="log card">
-          <h2 class="section-title">Table talk</h2>
+          <h2 class="section-title">Game log</h2>
           <ol id="log" class="log-list"></ol>
         </aside>
       </div>
@@ -136,6 +142,38 @@
   </main>
 
   <!-- ============================== MODALS ============================== -->
+  <dialog id="ai-dialog" aria-labelledby="ai-title">
+    <form id="ai-form">
+      <header><h2 id="ai-title">Local AI players</h2>
+        <button type="button" id="ai-close" class="btn ghost small">Cancel</button>
+      </header>
+      <label class="ctl toggle"><input type="checkbox" id="ai-enable"><span class="switch"></span>Enable local AI players</label>
+      <p class="muted">Run llama.cpp on this device. Only testing, starting or resuming a local AI game contacts it. Game requests include names, scores, dice, personality and recent table talk. Settings and games stay in this browser.</p>
+      <fieldset id="ai-settings" hidden disabled>
+        <label class="field">Server URL<input type="url" required id="ai-url" spellcheck="false" autocomplete="off"></label>
+        <div class="ai-row">
+          <label class="field">Temperature<input type="number" id="ai-temperature" min="0" max="2" step="0.05" required></label>
+          <button type="button" id="ai-test" class="btn secondary">Test connection</button>
+        </div>
+        <p class="muted tiny">Allow local network access if prompted. Testing sends a sample move to each selected model.</p>
+        <p id="ai-result" role="status"></p>
+        <label class="ctl toggle"><input type="checkbox" id="ai-talk"><span class="switch"></span>Table talk</label>
+        <label class="ctl toggle"><input type="checkbox" id="ai-bust"><span class="switch"></span>React to busts · extra wait</label>
+        <details>
+          <summary>Models by player</summary>
+          <p class="muted tiny">Leave blank to share the first detected model. Test again after changing a model.</p>
+          <datalist id="ai-options"></datalist>
+          <div id="ai-models"></div>
+        </details>
+        <details>
+          <summary>Custom player</summary>
+          <label class="field">Name<input id="ai-name" maxlength="24" placeholder="Custom"></label>
+          <label class="field">Personality<textarea id="ai-voice" rows="3" maxlength="350" placeholder="An upbeat rival who loves a close game"></textarea></label>
+        </details>
+      </fieldset>
+      <button type="submit" class="btn primary" id="ai-save">Save settings</button>
+    </form>
+  </dialog>
   <dialog id="stats" aria-labelledby="stats-title">
     <header>
       <h2 id="stats-title">Table records</h2>
@@ -188,6 +226,7 @@
 
   <script src="records.js"></script>
   <script src="v32.js"></script>
+  <script src="local-ai.js"></script>
   <script src="engine.js"></script>
   <script src="mobile.js"></script>
   <script src="app.js"></script>

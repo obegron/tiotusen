@@ -30,6 +30,7 @@ Run with Node.js 22 or later. No npm dependencies are needed.
 ```sh
 node tests/test_records.mjs
 node tests/test_engine.mjs
+node tests/test_local_ai.mjs
 ```
 
 ## Releases
@@ -39,3 +40,11 @@ Tagged releases publish a signed APK on [GitHub Releases](https://github.com/obe
 ### Browser challenger
 
 Select **Siv, The Socialite** to play V32 alongside Tio. Her 77,500-update network uses a specialized branch at five and six seats. The browser fetches her 6.2 MB weight file on first use. V32 is excluded from the Android build. The engine tests compare its move choices and scores with Python on the same game positions.
+
+### Local AI players in the browser
+
+Local AI starts off. To play, run a llama.cpp server on the same device as your browser. Open **Advanced → Local AI players**, enable the switch and enter the server URL. The default is `http://127.0.0.1:9931/v1`. Choose **Test connection**, allow local access if prompted, then **Save settings**. Invite Ada, Bosse, Greta or your custom guest. Click a card repeatedly for copies. Set humans to zero to watch a game.
+
+Testing lists models and sends a sample move to each selected model. Players share the first detected model unless you assign model IDs under **Models by player**. During games the browser sends player names, dice, scores, legal moves, personality and up to four recent comments directly to the local endpoint. The game stores settings and recent games with up to 400 comments per table in browser storage. Disabling table talk stops sharing chat. Bust reactions are optional extra requests.
+
+Only loopback addresses are supported. The server must allow the game origin through CORS and support `/v1/models` and structured JSON via `/v1/chat/completions`. If a browser blocks access, try serving `web/` locally on the same device. Keep the model server bound to loopback. Failed decisions use the built-in balanced policy. The Android package remains offline.

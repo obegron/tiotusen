@@ -607,7 +607,7 @@
     }
   }
 
-  // ------------------------------------------------------------------ personas (bots.py, minus the LLM one)
+  // ------------------------------------------------------------------ personas
   const PERSONAS = [
     { id: "tio", accent: "#c9a227", name: "Tio", title: "The Champion", strength: 5, kind: "value", source: "v31_champion",
       blurb: "Weighs every keep-or-bank decision by its true winning chance. Rarely makes a mistake.",
@@ -632,11 +632,12 @@
       style: "Calculated risk-taker", model: "V31 champion network with a +1.8% win-chance bias toward rolling again" },
   ];
   if (root.V32Web) PERSONAS.splice(1, 0, root.V32Web.persona);
-  const personaById = (id) => PERSONAS.find((p) => p.id === id);
+  const roster = () => PERSONAS.concat(root.TioAI?.personas() || []);
+  const personaById = (id) => roster().find((p) => p.id === id);
   function personaDicts() {
-    return PERSONAS.map((p, i) => [p, i]).sort((a, b) => b[0].strength - a[0].strength || a[1] - b[1]).map(([p]) => ({
+    return roster().map((p, i) => [p, i]).sort((a, b) => b[0].strength - a[0].strength || a[1] - b[1]).map(([p]) => ({
       id: p.id, name: p.name, title: p.title, blurb: p.blurb, strength: p.strength, style: p.style, model: p.model,
-      kind: p.kind, avatar: `${p.id}.svg`, accent: p.accent, avatar_url: `avatars/${p.id}.svg`, can_think: p.kind === "value",
+      kind: p.kind, avatar: p.avatar || `${p.id}.svg`, accent: p.accent, avatar_url: "avatars/" + (p.avatar || `${p.id}.svg`), can_think: p.kind === "value",
     }));
   }
 
@@ -662,6 +663,8 @@
   }
   async function createBot(pid, seed) {
     const p = personaById(pid);
+    if (!p) throw new Error("Player unavailable. Check your local AI settings.");
+    if (p.kind === "llm") return root.TioAI.bot(pid);
     if (p.kind === "value") return new ValueAgent(await loadModel("value", p.source), { temperature: p.temperature, skipDominated: p.skipDominated, roll_bonus: p.roll_bonus, seed });
     if (p.kind === "masked") return new MaskedPPOBot(await loadModel("ppo", p.source));
     if (p.kind === "legacy") return new LegacyPPOBot(await loadModel("ppo", p.source));
@@ -726,7 +729,7 @@
           continue;
         }
         const p = personas[it.next().value];
-        s.players.push({ seat: i, name: p.name, persona_id: p.id, title: p.title, is_human: false,
+        s.players.push({ seat: i, name: p.name, persona_id: p.id, title: p.title, is_human: false, local_ai: p.kind === "llm",
           avatar_url: p.avatar_url, accent: p.accent, strength: p.strength, can_think: p.can_think });
       }
       const seen = new Set();
@@ -737,6 +740,7 @@
         seen.add(pl.name);
       }
       await s._makeBots();
+      s.chat = [];
       s.events = [];
       s.seq = 0;
       s.game = new DuelGame(seed, n, 200 * n);
@@ -755,11 +759,11 @@
     }
     toJSON() {
       return { id: this.id, seed: this.seed, config: this.config, human_seat: this.human_seat, players: this.players,
-        events: this.events.slice(-150), seq: this.seq, game: this.game.toJSON(), touched: Date.now() };
+        chat: this.chat, events: this.events.slice(-150), seq: this.seq, game: this.game.toJSON(), touched: Date.now() };
     }
     static async fromJSON(o) {
       const s = new Session();
-      Object.assign(s, { id: o.id, seed: o.seed, config: o.config, human_seat: o.human_seat, players: o.players, events: o.events, seq: o.seq });
+      Object.assign(s, { id: o.id, seed: o.seed, config: o.config, human_seat: o.human_seat, players: o.players, chat: o.chat || [], events: o.events, seq: o.seq });
       s.game = DuelGame.fromJSON(o.game);
       s.game.on_event = (k, d) => s._onEvent(k, d);
       await s._makeBots();
@@ -775,6 +779,7 @@
         final_turns_remaining: g.final_turns_remaining } };
       if (["roll", "bonus_reroll", "bonus_offer", "bust"].includes(kind)) ev.faces = g.available_indices.map((i) => g.dice[i]);
       if (kind === "keep") ev.faces = data.indices.map((i) => g.dice[i]);
+      if (kind === "bust") ev.turn = g.turns_completed + 1;
       this.events.push(ev);
       if (this.events.length > MAX_LOG) this.events.splice(0, this.events.length - MAX_LOG);
     }
@@ -805,7 +810,7 @@
         legal: human && !g.bonus_pending ? this.legalSelections() : [],
         hint_available: true,
       };
-      if (includeLog) st.log = this.events.slice(-120);
+      if (includeLog) { st.log = this.events.slice(-120); st.chat = this.chat; }
       return st;
     }
 
@@ -860,14 +865,53 @@
       return { events: this.eventsSince(before), state: this.state() };
     }
 
-    botStep() {
+    say(seat, turn, comment, bust = false) {
+      const msg = { seat, turn, comment, bust };
+      this.chat.push(msg);
+      if (this.chat.length > MAX_LOG) this.chat.shift();
+      return msg;
+    }
+
+    async reactions(events) {
+      for (const ev of events) {
+        if (ev.type !== "bust") continue;
+        const bot = this.bots[ev.player];
+        if (!bot?.react) continue;
+        try {
+          const comment = await bot.react(ev.lost);
+          if (comment) ev.chat = this.say(ev.player, ev.turn, comment, true);
+        } catch { /* Optional speech cannot interrupt play. */ }
+      }
+    }
+
+    async botStep() {
       const g = this.game;
       if (g.terminal) throw new ApiError("The game is over.", 409);
       const seat = g.active_player;
       if (this.players[seat].is_human) throw new ApiError("It's the human player's turn.", 409);
       const bot = this.bots[seat];
       let moves = [], action;
-      if (bot.evaluateMoves) {
+      let comment, failed = false;
+      if (bot.decide) {
+        // A smaller bank ends the same turn with fewer points. Keep the highest one.
+        const choices = [];
+        let bank;
+        for (const a of g.legalActions()) {
+          const kept = g.bonus_pending ? [] : g.selectionIndices(decodeAction(a)[0]);
+          const move = this._describeAction(a, kept);
+          if (move.roll) choices.push(move);
+          else if (!bank || move.pot_after > bank.pot_after) bank = move;
+        }
+        if (bank) choices.push(bank);
+        try {
+          const answer = await bot.decide(g, this.players, choices, this.chat);
+          action = choices[answer.move].action;
+          comment = answer.comment;
+        } catch {
+          failed = true;
+          action = RULES.balanced.chooseAction(g);
+        }
+      } else if (bot.evaluateMoves) {
         moves = bot.evaluateMoves(g);
         action = bot.chooseFrom(moves);
       } else {
@@ -876,6 +920,11 @@
       if (!g.actionMasks()[action]) action = RULES.balanced.chooseAction(g);
       const indices = g.bonus_pending ? [] : g.selectionIndices(decodeAction(action)[0]);
       const step = { seat, persona_id: this.players[seat].persona_id, ...this._describeAction(action, indices), thinking: null };
+      if (comment) {
+        step.comment = comment;
+        step.chat = this.say(seat, g.turns_completed + 1, comment);
+      }
+      if (failed) step.agent_error = true;
       if (moves.length) {
         const ranked = moves.slice().sort((a, b) => b[1] - a[1]);
         const chosen = moves.find((m) => m[0] === action);
@@ -943,6 +992,7 @@
       else { seed = Number.parseInt(seed, 10); if (Number.isNaN(seed)) throw new ApiError("seed must be an integer."); }
       const name = String(body.name || "You").slice(0, 24);
       const s = await Session.create(opponents, body.human_seat === undefined ? "random" : body.human_seat, seed, name, body.human_names);
+      await s.reactions(s.events);
       sessions.set(s.id, s);
       persist(s);
       return s.state(true);
@@ -959,9 +1009,13 @@
       if (method === "GET" && !sub) return s.state(true);
       let out = null;
       if (method === "POST" && sub === "action") out = s.humanAction(body.indices || [], body.action || "");
-      else if (method === "POST" && sub === "bot-step") out = s.botStep();
+      else if (method === "POST" && sub === "bot-step") out = await s.botStep();
       else if (method === "POST" && sub === "hint") return await s.hint();
-      if (out) { persist(s); return out; }
+      if (out) {
+        if (!out.step?.agent_error) await s.reactions(out.events);
+        persist(s);
+        return out;
+      }
     }
     throw new ApiError("Not found", 404);
   }

@@ -103,10 +103,99 @@
   const player = (seat) => (S ? S.players[seat] : null);
 
   // ================================================================ LOBBY
+  function wireAI(ai) {
+    const dialog = $("#ai-dialog"), form = $("#ai-form"), open = $("#ai-open");
+    const enabled = $("#ai-enable"), test = $("#ai-test"), save = $("#ai-save"), result = $("#ai-result");
+    let config = { ...ai.defaults, ...store.get("localAI", {}) };
+    let testing = false, verified = "", generation = 0;
+    const fields = ai.profiles.map(p => {
+      const field = el("input", { list: "ai-options", placeholder: "Auto-detect", maxlength: 180 });
+      $("#ai-models").append(el("label", { class: "field" }, p.name, field));
+      return [p.id, field];
+    });
+    function read() {
+      return { enabled: enabled.checked, url: $("#ai-url").value.trim(),
+        temperature: Number($("#ai-temperature").value), talk: $("#ai-talk").checked, bust: $("#ai-bust").checked,
+        name: $("#ai-name").value.trim(), voice: $("#ai-voice").value.trim(),
+        models: Object.fromEntries(fields.map(([id, field]) => [id, field.value.trim()])) };
+    }
+    const key = options => JSON.stringify([options.url, options.models]);
+    function apply() {
+      ai.configure(config);
+      open.textContent = "Local AI players · " + (config.enabled ? "On" : "Off");
+    }
+    function update() {
+      $("#ai-settings").hidden = $("#ai-settings").disabled = !enabled.checked;
+      $("#ai-bust").disabled = !$("#ai-talk").checked;
+      test.disabled = testing;
+      save.disabled = enabled.checked && (testing || verified !== key(read()));
+    }
+    function status(message, error = false) {
+      result.textContent = message;
+      result.classList.toggle("bad", error);
+    }
+    open.hidden = false;
+    try { apply(); } catch { config = ai.defaults; apply(); }
+    open.onclick = () => {
+      enabled.checked = config.enabled;
+      $("#ai-url").value = config.url;
+      $("#ai-temperature").value = config.temperature;
+      $("#ai-talk").checked = config.talk;
+      $("#ai-bust").checked = config.bust;
+      $("#ai-name").value = config.name;
+      $("#ai-voice").value = config.voice;
+      for (const [id, field] of fields) field.value = config.models[id] || "";
+      detected = config.defaultModel;
+      verified = config.enabled ? key(config) : "";
+      status("");
+      update();
+      dialog.showModal();
+    };
+    $("#ai-close").onclick = () => dialog.close();
+    dialog.onclose = () => { generation++; ai.cancel(); testing = false; };
+    form.oninput = () => {
+      if (!enabled.checked) { generation++; ai.cancel(); testing = false; }
+      if (!testing && verified !== key(read())) status("Test the connection before saving.");
+      update();
+    };
+    let detected;
+    test.onclick = async () => {
+      if (!form.reportValidity()) return;
+      const attempt = ++generation, options = read();
+      verified = "";
+      testing = true;
+      status("Checking models and testing a move…");
+      update();
+      try {
+        const ids = await ai.test(options);
+        if (attempt !== generation) return;
+        $("#ai-options").replaceChildren(...ids.map(value => el("option", { value })));
+        verified = key(options);
+        detected = ids[0];
+        status(verified === key(read()) ? "Connected · " + ids.join(", ") : "Settings changed. Please test again.");
+      } catch (e) {
+        if (attempt !== generation) return;
+        status(e.message + ". Check the URL, browser permission, CORS and structured JSON support.", true);
+      } finally {
+        if (attempt === generation) { testing = false; update(); }
+      }
+    };
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (save.disabled) return;
+      config = { ...read(), defaultModel: detected || config.defaultModel };
+      apply();
+      store.set("localAI", config);
+      dialog.close();
+      await loadPersonas();
+    };
+  }
+
   async function loadPersonas() {
     try {
       const data = await api("GET", "personas");
       personas = data.personas;
+      personas.sort((a, b) => Number(b.kind === "llm") - Number(a.kind === "llm"));
     } catch (e) {
       $("#persona-grid").textContent = "Could not load personas: " + e.message;
       return;
@@ -166,10 +255,10 @@
           el("div", {},
             el("div", { class: "persona-name" }, p.name),
             el("div", { class: "persona-title" }, p.title),
-            stars(p.strength || 0))),
+            p.kind === "llm" ? el("span", { class: "tag" }, "Local AI") : stars(p.strength || 0))),
         el("p", { class: "persona-blurb" }, p.blurb),
         el("div", { class: "persona-meta" },
-          p.style ? el("span", { class: "tag" }, p.style) : null,
+          p.style && p.kind !== "llm" ? el("span", { class: "tag" }, p.style) : null,
           p.can_think ? el("span", { class: "tag think", title: "Can show its win-chance estimates" }, "thinks out loud") : null),
         el("div", { class: "persona-meta" }, p.model));
       grid.append(card);
@@ -242,6 +331,7 @@
 
   function showLobby() {
     botLoopToken++;
+    window.TioAI?.cancel();
     busy = false;
     S = null;
     store.del("game");
@@ -270,6 +360,11 @@
     $("#leave-btn").hidden = false;
     $("#gameover").hidden = true;
     clearBubbles();
+    $("#chat-panel").hidden = !st.players.some(p => p.local_ai);
+    $("#chat-panel h2").textContent = store.get("localAI", {}).talk === false ? "Local AI" : "Table talk";
+    $("#chat").replaceChildren();
+    $("#chat-status").textContent = "";
+    for (const msg of st.chat || []) appendChat(msg);
     $("#log").replaceChildren();
     lastLogSeq = 0;
     window.scrollTo(0, 0);
@@ -534,6 +629,18 @@
   }
 
   // ---------------------------------------------------------------- event log + animation
+  function appendChat({ seat, turn, comment, bust }) {
+    const list = $("#chat");
+    const follow = list.scrollHeight - list.scrollTop - list.clientHeight < 24;
+    const p = player(seat);
+    list.append(el("li", {}, avatarImg(p.avatar_url, ""),
+      el("div", {}, el("strong", {}, p.name), el("span", { class: "muted tiny" }, ` · Turn ${turn}${bust ? " · Bust" : ""}`),
+        el("div", {}, comment))));
+    if (list.childElementCount > 400) list.firstElementChild.remove();
+    if (follow) list.scrollTop = list.scrollHeight;
+    $("#chat-status").textContent = "";
+  }
+
   function logLine(ev) {
     const p = player(ev.player);
     const who = p ? el("span", { class: "who" }, p.name) : null;
@@ -599,6 +706,7 @@
           await sleep(1500 * f);
           break;
         case "bust":
+          if (ev.chat) appendChat(ev.chat);
           renderSnapshot(t, { dead: true });
           showOverlay("bust", "BUST!", ev.lost ? `${player(ev.player).name} loses ${fmt(ev.lost)}` : "no scoring dice");
           await sleep(1800 * f);
@@ -633,10 +741,16 @@
         const f = botFactor();
         await sleep(500 * f);
         if (token !== botLoopToken) return;
+        const current = player(S.active_player);
+        if (current.local_ai) $("#chat-status").textContent = `${current.name} is thinking…`;
         const res = await api("POST", `games/${S.id}/bot-step`);
         window.TioRecords.track(store, res.state, res.events);
         if (token !== botLoopToken) return;
         const step = res.step;
+        if (current.local_ai) {
+          $("#chat-status").textContent = step.agent_error ? `${current.name} couldn't answer and played a fallback move.` : "";
+          if (step.chat) appendChat(step.chat);
+        }
         // 1) show which dice the bot keeps
         const before = tableFromState(S);
         if (f > 0) {
@@ -846,6 +960,7 @@
 
   // ---------------------------------------------------------------- wiring
   function wire() {
+    if (window.TioAI) wireAI(window.TioAI);
     document.querySelectorAll("[data-stats]").forEach(button => button.addEventListener("click", () => {
       renderStats(false);
       $("#stats").showModal();
@@ -885,7 +1000,7 @@
     document.querySelectorAll(".mini-dice").forEach((n) => n.append(...miniDice(n.dataset.faces.split(",").map(Number))));
 
     document.addEventListener("keydown", (e) => {
-      if ($("#stats").open) return;
+      if ($("#stats").open || $("#ai-dialog").open) return;
       if ((e.target.matches && e.target.matches("input, select, textarea")) || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "Escape") {
         if (!$("#rules").hidden) { $("#rules").hidden = true; return; }
@@ -910,6 +1025,11 @@
     if (!id) return;
     try {
       const st = await api("GET", `games/${id}`);
+      if (!st.terminal && st.players.some(p => p.local_ai) &&
+          !confirm("Resume this game and send turns to your local AI server?")) {
+        showLobby();
+        return;
+      }
       if (!st.terminal || fromHash) { enterGame(st); if (st.terminal) showGameOver(); }
       else store.del("game");
     } catch {
