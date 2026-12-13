@@ -74,7 +74,27 @@
       const finish = seat === g.trigger_player ? "hold" : "steal";
       const topics = g.winners.length > 1 ? ["tie"] :
         margin <= 250 ? ["close", finish, "win"] : [finish, "win"];
-      const key = "tiotusen.closings." + id;
+      return this.pickEnding(g, seat, chat, topics, margin, false);
+    }
+
+    answerWinner(g, seat, chat, winner) {
+      const text = winner.comment.toLowerCase();
+      const gap = g.scores[winner.seat] - g.scores[seat];
+      let topic;
+      if (/\b(rematch|again|another|next game|one more|run it back)\b/.test(text)) topic = "rematch";
+      else if (/\b(gg|ggs|good game|well played|thanks?|thank you|good match|nice game)\b/.test(text)) topic = "sports";
+      else if (/\b(easy|ez|losers?|owned|best|too good|too slow|crushed|i win|i won|better luck)\b/.test(text)) topic = "brag";
+      else if (!gap) topic = "shared";
+      else if (gap <= 250) topic = "narrow";
+      else if (seat === g.trigger_player) topic = "comeback";
+      else topic = "salute";
+      return this.pickEnding(g, seat, chat, [topic], gap, true);
+    }
+
+    pickEnding(g, seat, chat, topics, margin, reply) {
+      const id = this.players[seat].persona_id, voice = this.lines[id];
+      const score = g.scores[seat];
+      const key = (reply ? "tiotusen.replies." : "tiotusen.closings.") + id;
       let recent = [];
       try {
         const saved = JSON.parse(root.localStorage.getItem(key));
@@ -84,8 +104,9 @@
       // Prefer the specific finish. Exhaust the eligible lines before cycling
       // back to the least recently heard one, even across different games.
       const render = line => line.replace("{score}", score).replace("{margin}", margin);
-      const spoken = new Set(chat.filter(m => m.winner).map(m => m.comment));
-      const pools = topics.map(topic => voice[topic].filter(line => !spoken.has(render(line))));
+      const spoken = new Set(chat.filter(m => m.winner || m.replyTo != null).map(m => m.comment));
+      const pools = topics.flatMap(topic => [voice[topic], this.lines.common[topic]])
+        .filter(Boolean).map(pool => pool.filter(line => !spoken.has(render(line))));
       const eligible = pools.flat();
       if (!eligible.length) return null;
       const fresh = pools.map(pool => pool.filter(line => !recent.includes(line))).find(pool => pool.length);

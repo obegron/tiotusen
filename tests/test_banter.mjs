@@ -1,3 +1,4 @@
+import { runInThisContext } from "node:vm";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../web/banter.js";
@@ -9,7 +10,7 @@ const load = async (path, binary) => {
   return binary ? b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) : JSON.parse(b);
 };
 async function engine(version) {
-  await import(`../web/engine.js?load=${version}`);
+  runInThisContext(readFileSync(new URL("../web/engine.js", import.meta.url), "utf8"), { filename: "engine-" + version + ".js" });
   TioLocal.setLoader(load);
   return TioLocal.api;
 }
@@ -90,3 +91,34 @@ assert.deepEqual(quiet.history, occasional.history);
 assert.deepEqual(quiet.history, lively.history);
 assert.deepEqual(await play("lively", true), lively);
 console.log("Banter passed", quiet.history.length, "moves, messages", [quiet, occasional, lively].map(x => x.chat.length));
+
+// A human beats the trigger on the final turn, then addresses a rival.
+async function humanWin(comment, opponents, scores) {
+  saved.clear();
+  const api = await engine("start");
+  const s = await api("POST", "games", { seed: 7, human_names: ["Sam"], human_seat: "first", opponents, banter: "normal" });
+  const key = "tiotusen.local.sessions", snapshot = JSON.parse(saved.get(key));
+  Object.assign(snapshot[s.id].game, { scores, entered: [true,true,true], trigger_player: 1,
+    final_turns_remaining: 1, active_player: 0, turns_completed: 32, has_bonus: false,
+    dice: [1,2,2,3,3,4], saved: Array(6).fill(false), pot: 0 });
+  saved.set(key, JSON.stringify(snapshot));
+  const call = await engine("resume"), path = "games/" + s.id;
+  const { state } = await call("POST", path + "/action", { action: "bank", indices: [0] });
+  assert.deepEqual(state.winners, [0]);
+  const post = () => call("POST", path + "/last-word", { seat: 0, comment });
+  const { reply } = await post();
+  assert.equal(reply.replyTo, 0);
+  await assert.rejects(post());
+  const restored = await (await engine("afterSpeech"))("GET", path);
+  assert.deepEqual(restored.last_replies, [reply]);
+  assert.equal(restored.last_words.length, 1);
+  assert.equal(restored.last_words[0].comment, comment);
+  assert.equal(restored.chat.at(-1).comment, reply.comment);
+  return reply;
+}
+const rematch = await humanWin("Farmor, another game?", ["gambler", "farmor"], [10200, 10100, 9500]);
+assert.equal(rematch.seat, 2);
+assert.equal(rematch.comment, lines.farmor.rematch[0]);
+assert.equal((await humanWin("What a night", ["farmor","gambler"], [10200,10100,9500])).seat, 1);
+assert.equal((await humanWin("Farmor 2, too easy!", ["farmor","farmor"], [10200,10100,9500])).seat, 2);
+console.log("Winner response checks passed");

@@ -387,6 +387,10 @@
     trigger_player: st.final_round.trigger_player, final_turns_remaining: st.final_round.turns_remaining,
   });
 
+  function crown() {
+    return el("span", { class: "crown", role: "img", title: "Leader", "aria-label": "Leader" });
+  }
+
   function buildPlayers() {
     const wrap = $("#players");
     wrap.style.setProperty("--columns", [2, 4].includes(S.players.length) ? 2 : 3);
@@ -396,7 +400,8 @@
         el("div", { class: "player-head" },
           avatarImg(p.avatar_url),
           el("div", { style: { minWidth: 0 } },
-            el("div", { class: "player-name", title: p.name }, p.name),
+            el("div", { class: "name-row" },
+              el("span", { class: "player-name", title: p.name }, p.name), crown()),
             el("div", { class: "player-title" }, p.is_human && S.human_seat != null ? "You" : p.title))),
         el("div", { class: "player-score" }, "0"),
         el("div", { class: "progress" }, el("div", { style: { width: "0%" } })),
@@ -406,10 +411,12 @@
   }
 
   function renderPlayers(t, opts = {}) {
+    const lead = Math.max(...t.scores);
     for (const p of S.players) {
       const node = $(`#p-${p.seat}`);
       if (!node) continue;
       const score = t.scores[p.seat];
+      node.querySelector(".crown").hidden = !lead || score !== lead;
       const scoreEl = node.querySelector(".player-score");
       if (scoreEl.textContent !== fmt(score)) {
         scoreEl.textContent = fmt(score);
@@ -680,12 +687,12 @@
     }
   }
 
-  function appendChat({ seat, turn, comment, bust, human, winner, mood }) {
+  function appendChat({ seat, turn, comment, bust, human, winner, mood, replyTo }) {
     const list = $("#chat");
     const follow = list.scrollHeight - list.scrollTop - list.clientHeight < 24;
     const p = seat === null ? { name: "Spectator", avatar_url: "avatars/human.svg" } : player(seat);
-    list.append(el("li", { class: human ? "human-chat" : "", "data-winner": winner ? seat : null }, avatarImg(p.avatar_url, ""),
-      el("div", {}, el("strong", {}, p.name), el("span", { class: "muted tiny" }, winner ? " · Last word" : ` · Turn ${turn}${bust ? " · Bust" : ""}${mood ? " · " + mood : ""}`),
+    list.append(el("li", { class: human ? "human-chat" : "", "data-winner": winner ? seat : null, "data-reply": replyTo }, avatarImg(p.avatar_url, ""),
+      el("div", {}, el("strong", {}, p.name), el("span", { class: "muted tiny" }, winner ? " · Last word" : replyTo != null ? ` · Reply to ${player(replyTo).name}` : ` · Turn ${turn}${bust ? " · Bust" : ""}${mood ? " · " + mood : ""}`),
         el("div", {}, comment))));
     if (list.childElementCount > 400) list.firstElementChild.remove();
     if (follow) list.scrollTop = list.scrollHeight;
@@ -932,22 +939,32 @@
   }
 
   // ---------------------------------------------------------------- game over
+  function closingLine(msg) {
+    const reply = msg.replyTo != null;
+    const attr = reply ? "data-reply" : "data-winner";
+    if (!$(`#chat [${attr}="${reply ? msg.replyTo : msg.seat}"]`)) appendChat(msg);
+    return el("p", { class: reply ? "closing-reply" : "" },
+      el("strong", {}, player(msg.seat).name), ` “${msg.comment}”`);
+  }
+
   function showLastWords() {
     const box = $("#last-words");
     box.replaceChildren();
     if (!S.last_words || S.truncated) return;
     for (const msg of S.last_words) {
-      if (!$(`#chat [data-winner="${msg.seat}"]`)) appendChat(msg);
-      box.append(el("p", {}, el("strong", {}, player(msg.seat).name), ` “${msg.comment}”`));
+      box.append(closingLine(msg));
+      const reply = S.last_replies?.find(m => m.replyTo === msg.seat);
+      if (reply) box.append(closingLine(reply));
     }
     for (const seat of S.winners) {
       const p = player(seat);
       if (!p.is_human || S.last_words.some(m => m.seat === seat)) continue;
-      const label = `${p.name}, you get the last word`;
+      const label = `${p.name}, give your victory speech`;
       const input = el("input", { placeholder: "Say something…", "aria-label": label, maxlength: 160, required: true });
       const send = el("button", { type: "submit", class: "btn primary small" }, "Send");
       const status = el("span", { class: "tiny", role: "status" });
       const form = el("form", {}, el("strong", {}, label), el("div", { class: "chat-row" }, input, send), status);
+      if (S.players.some(p => p.local_ai)) status.textContent = "Shared with local AI for a possible reply.";
       form.onsubmit = async event => {
         event.preventDefault();
         const comment = input.value.trim();
@@ -955,13 +972,16 @@
         const id = S.id;
         send.disabled = true;
         try {
-          const { chat } = await api("POST", `games/${id}/last-word`, { seat, comment });
+          status.textContent = "Waiting for the table…";
+          input.readOnly = true;
+          const { chat, reply } = await api("POST", `games/${id}/last-word`, { seat, comment });
           if (S?.id !== id) return;
           S.last_words.push(chat);
-          appendChat(chat);
-          form.replaceWith(el("p", {}, el("strong", {}, p.name), ` “${chat.comment}”`));
+          if (reply) (S.last_replies ??= []).push(reply);
+          form.replaceWith(closingLine(chat), ...(reply ? [closingLine(reply)] : []));
         } catch (e) {
           status.textContent = e.message;
+          input.readOnly = false;
           send.disabled = false;
         }
       };
@@ -984,7 +1004,7 @@
     $("#go-standings").replaceChildren(...ranking.map(p =>
       el("li", { class: S.winners.includes(p.seat) ? "win" : "" },
         el("span", { class: "rank" }, ranking.findIndex(other => other.score === p.score) + 1), avatarImg(p.avatar_url, ""),
-        el("span", {}, p.name, p.is_human ? "" : el("span", { class: "muted tiny" }, ` · ${p.title}`)),
+        el("span", {}, p.name, p.score > 0 && S.winners.includes(p.seat) ? crown() : null, p.is_human ? "" : el("span", { class: "muted tiny" }, ` · ${p.title}`)),
         el("span", { class: "sc" }, fmt(p.score)))));
     $("#gameover").hidden = false;
   }

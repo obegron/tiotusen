@@ -826,7 +826,10 @@
         legal: human && !g.bonus_pending ? this.legalSelections() : [],
         can_chat: !!this.canChat(), hint_available: true,
       };
-      if (g.terminal && this.hasTableTalk()) st.last_words = this.chat.filter(m => m.winner);
+      if (g.terminal && this.hasTableTalk()) {
+        st.last_words = this.chat.filter(m => m.winner);
+        st.last_replies = this.chat.filter(m => m.replyTo != null);
+      }
       if (includeLog) { st.log = this.events.slice(-120); st.chat = this.chat; }
       return st;
     }
@@ -920,6 +923,35 @@
       msg.winner = true;
       msg.human = human;
       return msg;
+    }
+
+    async answerWinner(winner) {
+      const g = this.game;
+      const candidates = this.players.filter(p => p.local_ai ? root.TioAI?.talkEnabled() : !p.is_human && this.banter);
+      // A direct address takes priority. Otherwise prefer the highest-scoring
+      // opponent who didn't already give a victory speech.
+      const normalize = text => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      const quote = " " + normalize(winner.comment) + " ";
+      const addressed = p => {
+        const name = normalize(p.name);
+        return quote.includes(" " + name + " ") ? name.length : 0;
+      };
+      candidates.sort((a, b) => addressed(b) - addressed(a) ||
+        Number(g.winners.includes(a.seat)) - Number(g.winners.includes(b.seat)) ||
+        g.scores[b.seat] - g.scores[a.seat]);
+      if (!candidates.length) return null;
+      const { seat, local_ai } = candidates[0];
+      let line;
+      try {
+        line = local_ai ? await this.bots[seat].celebrate(seat, this.players, g, this.chat, winner)
+          : this.banter.answerWinner(g, seat, this.chat, winner);
+      } catch { /* The winning message stands if the local model is unavailable. */ }
+      if (!line || this.chat.slice(-10).some(m => m.comment === line)) {
+        line = g.winners.includes(seat) ? "Glad we could share first place!" : "You earned it. Well played!";
+      }
+      const reply = this.say(seat, winner.turn, line);
+      reply.replyTo = winner.seat;
+      return reply;
     }
 
     async celebrate() {
@@ -1086,7 +1118,10 @@
       if (method === "POST" && (sub === "chat" || sub === "last-word")) {
         const chat = sub === "last-word" ? s.lastWord(body.seat, body.comment, true) : s.humanChat(body.seat, body.comment);
         persist(s);
-        return { chat };
+        if (!chat.winner) return { chat };
+        const reply = await s.answerWinner(chat);
+        if (reply) persist(s);
+        return { chat, reply };
       }
       let out = null;
       if (method === "POST" && sub === "action") out = s.humanAction(body.indices || [], body.action || "");

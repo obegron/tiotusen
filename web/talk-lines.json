@@ -36,6 +36,39 @@
       "Leave some points for me!",
       "That’s quite a gap you’ve opened up.",
       "I can still catch you."
+    ],
+    "rematch": [
+      "Deal. Same seats?",
+      "Pass me the dice. I’m ready.",
+      "Give me a second to polish my comeback."
+    ],
+    "sports": [
+      "Right back at you. Good game!",
+      "Cheers, that was a fun one.",
+      "Always a pleasure at this table."
+    ],
+    "brag": [
+      "I knew we should have timed the victory speech.",
+      "Shall we get that engraved?",
+      "I’m saving that quote for next game."
+    ],
+    "salute": [
+      "Nicely played. Enjoy it!",
+      "A well-earned spot at the top.",
+      "That finish deserves a replay."
+    ],
+    "narrow": [
+      "Only {margin} points between us. That one stings!",
+      "You got me by {margin}. So close!"
+    ],
+    "shared": [
+      "I’ll take my share of the applause!",
+      "We make a pretty good double act.",
+      "Good company at the top!"
+    ],
+    "comeback": [
+      "I thought I had you until that last turn!",
+      "You caught me right at the finish. Well played."
     ]
   },
   "tio": {
@@ -131,6 +164,18 @@
       "{margin} points. Enough.",
       "That one nearly cost me the crown.",
       "I might actually remember this one."
+    ],
+    "rematch": [
+      "A rematch? I was hoping you’d ask."
+    ],
+    "sports": [
+      "Well played yourself. I had to work for that."
+    ],
+    "brag": [
+      "Keep the crown warm for me."
+    ],
+    "salute": [
+      "I’ll give you this one. Nicely done."
     ]
   },
   "v32": {
@@ -230,6 +275,18 @@
       "Only {margin} between us! Come sit next to me.",
       "I nearly started cheering for the wrong winner.",
       "I think we all held our breath for that one."
+    ],
+    "rematch": [
+      "Same crowd? Count me in!"
+    ],
+    "sports": [
+      "You made this table a pleasure."
+    ],
+    "brag": [
+      "I see someone’s enjoying the spotlight!"
+    ],
+    "salute": [
+      "You earned that round of applause."
     ]
   },
   "farmor": {
@@ -325,6 +382,18 @@
       "{margin} points! That’s thinner than my pancakes.",
       "That close? I nearly dropped the good china.",
       "We’ll need my reading glasses to see that gap."
+    ],
+    "rematch": [
+      "One more game, then we’re having tea."
+    ],
+    "sports": [
+      "Good game, love. Have the last biscuit."
+    ],
+    "brag": [
+      "Careful, dear. That crown might go to your head."
+    ],
+    "salute": [
+      "I’m saving you the biggest slice."
     ]
   },
   "gambler": {
@@ -420,6 +489,18 @@
       "{margin} points to spare. Positively lavish!",
       "The luckiest whisker in the business.",
       "I had that much room the whole time. Honest."
+    ],
+    "rematch": [
+      "Another game? My lucky socks are still warm!"
+    ],
+    "sports": [
+      "Cheers! I loved every ridiculous roll."
+    ],
+    "brag": [
+      "Big words! I’ll bring bigger dice next time."
+    ],
+    "salute": [
+      "Take a bow. I’d be on the table by now."
     ]
   },
   "marta": {
@@ -518,6 +599,18 @@
       "A margin of {margin}. Please keep all significant digits.",
       "Rounding would have been a terrible idea.",
       "I checked twice. We really were that close."
+    ],
+    "rematch": [
+      "A repeat experiment? Absolutely."
+    ],
+    "sports": [
+      "Likewise. A most enjoyable study."
+    ],
+    "brag": [
+      "One result hardly establishes a dynasty."
+    ],
+    "salute": [
+      "I checked the arithmetic. Full marks."
     ]
   },
   "sixten": {
@@ -613,6 +706,18 @@
       "Won by {margin}. Had closer shaves.",
       "That took a year off me.",
       "A whisker’s enough in my book."
+    ],
+    "rematch": [
+      "I’ve got time for another."
+    ],
+    "sports": [
+      "Good game. Firm handshake."
+    ],
+    "brag": [
+      "I’ll remember that speech next season."
+    ],
+    "salute": [
+      "You’d have done well in the old league."
     ]
   },
   "lillan": {
@@ -705,6 +810,18 @@
       "{margin} points! I’m so glad we counted everything.",
       "I almost congratulated you first!",
       "My hands are still shaking."
+    ],
+    "rematch": [
+      "Again! I want to try what you did."
+    ],
+    "sports": [
+      "Thanks! I learned a lot from that one."
+    ],
+    "brag": [
+      "I’m writing that down for when I win."
+    ],
+    "salute": [
+      "Can you show me how you did that?"
     ]
   },
   "lasse": {
@@ -799,6 +916,18 @@
       "{margin} points! Almost traded paint there.",
       "Photo finish. Get my good side.",
       "Won by a shoelace!"
+    ],
+    "rematch": [
+      "Back to the starting line!"
+    ],
+    "sports": [
+      "Good race. That was a rush."
+    ],
+    "brag": [
+      "Enjoy the victory lap while it lasts."
+    ],
+    "salute": [
+      "You earned the chequered flag."
     ]
   }
 }
