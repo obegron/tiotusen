@@ -68,8 +68,9 @@
 
   // ---------------------------------------------------------------- dice
   const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
-  function dieEl(face, cls = "") {
-    const d = el("div", { class: "die " + cls, "data-face": face, role: "img", "aria-label": `die showing ${face}` });
+  function dieEl(face, cls = "", action = null) {
+    const attrs = action || { role: "img", "aria-label": `die showing ${face}` };
+    const d = el(action ? "button" : "div", { class: "die " + cls, "data-face": face, ...attrs });
     for (const p of PIPS[face] || []) {
       const row = Math.ceil(p / 3), col = ((p - 1) % 3) + 1;
       d.append(el("span", { class: "pip", style: { gridArea: `${row} / ${col}` } }));
@@ -431,6 +432,7 @@
 
   function renderTray(t, opts = {}) {
     const tray = $("#tray"), aside = $("#aside");
+    const focused = tray.contains(document.activeElement) ? document.activeElement.dataset.index : null;
     tray.replaceChildren();
     aside.replaceChildren();
     if (opts.blank) {
@@ -457,14 +459,15 @@
       if (opts.keeping && opts.keeping.includes(i)) cls.push("keeping");
       if (opts.dead) cls.push("dead");
       if (opts.rolling && opts.rolling.includes(i)) cls.push("rolling");
-      const d = dieEl(face, cls.slice(1).join(" "));
-      if (humanTurn) {
-        d.tabIndex = 0;
-        d.addEventListener("click", () => toggleDie(i));
-        d.title = selectableFaces.has(face) ? "Click to keep" : "This die can't score right now";
-      }
+      const d = dieEl(face, cls.slice(1).join(" "), humanTurn ? {
+        type: "button", "data-index": i, "aria-pressed": String(selected.has(i)),
+        "aria-label": `Die ${key} showing ${face}`,
+        title: selectableFaces.has(face) ? "Select or deselect this die" : "This die can't score right now",
+        onclick: () => toggleDie(i),
+      } : null);
       tray.append(el("div", { class: "die-slot" }, d, el("span", { class: "die-key" }, humanTurn ? key : "")));
     });
+    if (focused != null) tray.querySelector(`[data-index="${focused}"]`)?.focus({ preventScroll: true });
     aside.parentElement.classList.toggle("empty", !aside.children.length);
     if (!aside.children.length) aside.append(el("span", { class: "muted tiny" }, "—"));
   }
@@ -477,10 +480,9 @@
       : (t.entered && t.entered[t.active_player] ? "No bonus (on the board)" : "Bonus reroll used");
     const banner = $("#final-banner");
     if (t.trigger_player !== null && t.trigger_player !== undefined && !S.terminal) {
-      const who = S.players[t.trigger_player];
+      const remaining = t.final_turns_remaining;
       banner.hidden = false;
-      banner.textContent = `Final round! ${who.name} reached ${fmt(t.scores[t.trigger_player])} — ` +
-        `${t.final_turns_remaining} last turn${t.final_turns_remaining === 1 ? "" : "s"} left to beat it.`;
+      banner.textContent = `Final round · Score to beat ${fmt(Math.max(...t.scores))} · ${remaining} turn${remaining === 1 ? "" : "s"} left`;
     } else banner.hidden = true;
     const ap = S.players[t.active_player];
     $("#turn-label").textContent = S.terminal ? "Game over" : ap.is_human && S.human_seat != null ? "Your turn" : `${ap.name}'s turn`;
@@ -558,7 +560,7 @@
     } else if (legal) {
       const total = S.pot + legal.score;
       preview.append(el("span", { class: "plus" }, `+${fmt(legal.score)}`), " → pot ", el("b", {}, fmt(total)));
-      if (!me.entered && !legal.can_bank) preview.append(el("span", { class: "muted" }, ` · ${fmt(S.entry_score - total)} short of entry`));
+      if (!me.entered && !legal.can_bank) preview.append(el("span", { class: "muted" }, ` · Need ${fmt(S.entry_score - total)} more`));
       if (legal.can_bank) {
         const after = me.score + total;
         preview.append(el("span", { class: "muted" }, ` · bank → ${fmt(after)}`));
@@ -610,12 +612,15 @@
     const p = player(seat);
     const box = $("#speaker");
     if (!p) return;
+    const list = $("#chat");
+    const follow = list.scrollHeight - list.scrollTop - list.clientHeight < 24;
     box.style.setProperty("--accent", p.accent);
     box.replaceChildren(
       el("div", { class: "speaker-head" }, avatarImg(p.avatar_url, "avatar"),
         el("div", {}, el("div", { class: "player-name" }, p.name), el("div", { class: "player-title" }, p.title || ""))),
       el("div", { class: "bubble" }, content));
     box.hidden = false;
+    if (follow) list.scrollTop = list.scrollHeight;
   }
 
   function moveText(m) {

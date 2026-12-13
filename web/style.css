@@ -63,7 +63,8 @@ kbd {
   background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
   padding: 6px 8px; font: inherit;
 }
-.toggle input { display: none; }
+.toggle input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.toggle input:focus-visible + .switch, .die:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 .switch { width: 32px; height: 18px; border-radius: 10px; background: var(--line); position: relative; transition: .2s; }
 .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #cfd8d3; transition: .2s; }
 .toggle input:checked + .switch { background: var(--gold-dark); }
@@ -205,6 +206,7 @@ kbd {
 .die .pip { width: 72%; height: 72%; margin: auto; border-radius: 50%; background: var(--pip); box-shadow: inset 0 2px 2px rgba(0,0,0,.4); }
 .die[data-face="1"] .pip { background: var(--red); width: 90%; height: 90%; }
 .die.clickable { cursor: pointer; }
+.die.clickable:focus-visible { opacity: 1; }
 .die.clickable:hover { transform: translateY(-3px); }
 .die.dim { opacity: .5; filter: saturate(.4); }
 .die.selected { transform: translateY(-10px); box-shadow: 0 0 0 4px var(--gold), 0 16px 22px rgba(0,0,0,.45); }
@@ -517,8 +519,6 @@ body:has(#stats[open]) { overflow: hidden; }
 #chat strong { color: #9ff0c3; }
 #chat-status { margin-top: 6px; }
 .persona-meta, .persona-blurb, .persona-name, .bubble, .log-list { overflow-wrap: anywhere; }
-#ai-dialog .toggle input { display: block; position: absolute; width: 1px; opacity: 0; }
-#ai-dialog .toggle input:focus-visible + .switch { outline: 2px solid var(--text); outline-offset: 3px; }
 #ai-dialog .toggle:has(:disabled) { opacity: .5; }
 img[src$="ada.svg#bosse"] { filter: hue-rotate(210deg); }
 img[src$="ada.svg#greta"] { filter: hue-rotate(100deg); }
@@ -542,6 +542,8 @@ img[src$="ada.svg#custom-ai"] { filter: hue-rotate(48deg); }
 .log-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .log-heading h2 { margin: 0; }
 .controls .btn { justify-content: center; font-weight: 700; }
+.controls .btn:disabled { background: #243f37; color: #b6c8c0; opacity: 1; }
+.preview .muted { color: var(--ivory); }
 .speaker-head { margin-bottom: 6px; }
 .speaker-head .avatar { width: 30px; height: 30px; }
 .speaker-head .player-title { display: none; }
