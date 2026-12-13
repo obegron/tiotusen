@@ -554,7 +554,18 @@ img[src$="ada.svg#custom-ai"] { filter: hue-rotate(48deg); }
 #chat-panel, .side-col .log, .speaker { padding: 10px 12px; }
 #chat-panel h2 { margin-bottom: 6px; }
 @media (min-width: 760px) {
+  /* Auto margins share spare height, then collapse when the table needs to scroll. */
+  body:has(#table:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+  body:has(#table:not([hidden])) .topbar {
+    padding-inline: max(clamp(12px, 1.5vw, 24px), (100% - 1640px) / 2 + 24px);
+  }
   .table {
+    width: 100%;
+    margin-block: auto;
     display: grid; grid-template-columns: minmax(0, 1fr) clamp(276px, 29vw, 440px);
     gap: 14px; padding: 14px clamp(12px, 1.5vw, 24px);
   }
