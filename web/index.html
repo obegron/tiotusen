@@ -78,9 +78,9 @@
               <option value="lively">Lively</option>
             </select>
           </label>
+          <button type="button" class="btn secondary" id="ai-open" hidden>AI players</button>
           <details class="field">
             <summary>Advanced</summary>
-            <button type="button" class="btn secondary" id="ai-open" hidden>Local AI players · Off</button>
             <label class="field"><span>Dice seed (optional)</span><input id="seed" inputmode="numeric" placeholder="random"></label>
           </details>
         </div>
@@ -160,38 +160,78 @@
   </main>
 
   <!-- ============================== MODALS ============================== -->
+  <!-- Web AI start -->
   <dialog id="ai-dialog" aria-labelledby="ai-title">
-    <form id="ai-form">
-      <header><h2 id="ai-title">Local AI players</h2>
-        <button type="button" id="ai-close" class="btn ghost small">Cancel</button>
-      </header>
-      <label class="ctl toggle"><input type="checkbox" id="ai-enable"><span class="switch"></span>Enable local AI players</label>
-      <p class="muted">Run llama.cpp on this device. Only testing, starting or resuming a local AI game contacts it. Game requests include names, scores, dice, personality and the last turn’s result. Table talk also shares recent messages and results. Settings and games stay in this browser.</p>
-      <fieldset id="ai-settings" hidden disabled>
-        <label class="field">Server URL<input type="url" required id="ai-url" spellcheck="false" autocomplete="off"></label>
-        <div class="ai-row">
-          <label class="field">Temperature<input type="number" id="ai-temperature" min="0" max="2" step="0.05" required></label>
-          <button type="button" id="ai-test" class="btn secondary">Test connection</button>
-        </div>
-        <p class="muted tiny">Allow local network access if prompted. Testing sends a sample move to each selected model.</p>
-        <p id="ai-result" role="status"></p>
-        <label class="ctl toggle"><input type="checkbox" id="ai-talk"><span class="switch"></span>Table talk · winners get the last word</label>
-        <label class="ctl toggle"><input type="checkbox" id="ai-bust"><span class="switch"></span>React to busts · extra wait</label>
+    <header><h2 id="ai-title">AI players</h2><button type="button" id="ai-close" class="btn ghost small">Close</button></header>
+    <div class="ai-tabs">
+      <button id="show-library" type="button" aria-pressed="true" class="btn">My players</button>
+      <button id="show-providers" type="button" aria-pressed="false" class="btn">Connections</button>
+    </div>
+    <section id="ai-library">
+      <p class="muted">Save as many rivals as you like. Connect their providers to invite them to a game.</p>
+      <div class="ai-actions">
+        <button id="guest-new" class="btn primary">New player</button>
+        <button id="guest-import" class="btn ghost">Import JSON</button>
+        <button id="guest-export" class="btn ghost">Export all</button>
+        <input type="file" id="guest-file" accept=".json,application/json" hidden>
+      </div>
+      <p id="guest-status" role="status"></p>
+      <div id="guest-list"></div>
+    </section>
+    <form id="ai-form" hidden>
+      <p class="muted">Optional. Offline players work without a connection. AI turns share names, scores, dice, legal moves, the last result and personality. Table talk also shares recent messages and results.</p>
+      <label class="ctl toggle"><input type="checkbox" id="ai-enable"><span class="switch"></span>Local AI · llama.cpp</label>
+      <fieldset id="ai-local" hidden disabled>
+        <label class="field">Server on this device<input type="url" required id="ai-url" spellcheck="false" autocomplete="off"></label>
         <details>
-          <summary>Models by player</summary>
-          <p class="muted tiny">Leave blank to share the first detected model. Test again after changing a model.</p>
-          <datalist id="ai-options"></datalist>
+          <summary>Local models for Ada, Bosse and Greta</summary>
           <div id="ai-models"></div>
         </details>
-        <details>
-          <summary>Custom player</summary>
-          <label class="field">Name<input id="ai-name" maxlength="24" placeholder="Custom"></label>
-          <label class="field">Personality<textarea id="ai-voice" rows="3" maxlength="350" placeholder="An upbeat rival who loves a close game"></textarea></label>
-        </details>
       </fieldset>
-      <button type="submit" class="btn primary" id="ai-save">Save settings</button>
+      <label class="ctl toggle"><input type="checkbox" id="router-enable"><span class="switch"></span>OpenRouter · free models</label>
+      <fieldset id="ai-router" hidden disabled>
+        <p>Requests go directly to <strong>openrouter.ai</strong> and its model providers. Free requests are limited. Each AI decision uses a request.</p>
+        <p class="muted">Use a dedicated <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">OpenRouter API key</a>. Never enter your password. The key stays in this tab’s session. Turn off OpenRouter and save to forget it.</p>
+        <label class="field">API key<input id="router-key" type="password" required autocomplete="off" spellcheck="false" placeholder="sk-or-…"></label>
+        <label class="field">Default free model<input id="router-model" required list="free-models" maxlength="180" spellcheck="false"></label>
+        <p class="muted tiny">Use openrouter/free for automatic selection or enter a model ID ending in :free. Models must support structured output.</p>
+      </fieldset>
+      <fieldset id="ai-settings" hidden disabled>
+        <label class="field" id="preset-field">Provider for Ada, Bosse and Greta<select id="preset-provider"><option value="local">Local AI</option><option value="openrouter">OpenRouter</option></select></label>
+        <label class="field">Temperature<input type="number" id="ai-temperature" min="0" max="2" step="0.05" required></label>
+        <label class="ctl toggle"><input type="checkbox" id="ai-talk"><span class="switch"></span>Table talk and victory speeches</label>
+        <label class="ctl toggle"><input type="checkbox" id="ai-bust"><span class="switch"></span>React to busts · extra requests</label>
+        <p class="muted tiny">Testing sends a sample move to each enabled connection and selected preset model. Custom model overrides are used when playing.</p>
+        <button type="button" id="ai-test" class="btn secondary">Test connections</button>
+      </fieldset>
+      <p id="ai-result" role="status"></p>
+      <button type="submit" class="btn primary" id="ai-save">Save connections</button>
     </form>
   </dialog>
+  <dialog id="guest-dialog" aria-labelledby="guest-title">
+    <form id="guest-form">
+      <header><h2 id="guest-title">New player</h2><button type="button" class="btn ghost small" id="guest-close">Cancel</button></header>
+      <div class="guest-head">
+        <img id="guest-image" class="avatar" alt="">
+        <label class="field">Name<input id="ai-name" required maxlength="24" placeholder="Ragnar"></label>
+        <label class="field">Avatar<select id="guest-avatar"></select></label>
+      </div>
+      <label class="field">Personality<textarea id="ai-voice" rows="4" required maxlength="350" placeholder="A boastful Viking who blames the weather for every bust."></textarea></label>
+      <div class="guest-pair">
+        <label class="field">Playing style<select id="guest-strategy"></select></label>
+        <label class="field">Talkativeness<select id="guest-talk"><option>Quiet</option><option selected>Normal</option><option>Lively</option></select></label>
+      </div>
+      <p class="muted tiny">Quiet players save their words for replies and the finish. Lively players may speak on every roll. Table talk must be on.</p>
+      <label class="field">Provider<select id="guest-provider"><option value="local">Local AI · llama.cpp</option><option value="openrouter">OpenRouter · free models</option></select></label>
+      <label class="field">Model override (optional)<input id="guest-model" maxlength="180" spellcheck="false" placeholder="Use provider default"></label>
+      <p class="muted tiny" id="guest-help"></p>
+      <p id="guest-error" role="alert"></p>
+      <button type="submit" class="btn primary">Save player</button>
+    </form>
+  </dialog>
+  <datalist id="ai-options"></datalist>
+  <datalist id="free-models"><option value="openrouter/free"></option><option value="meta-llama/llama-3.3-70b-instruct:free"></option><option value="google/gemma-3-27b-it:free"></option></datalist>
+  <!-- Web AI end -->
   <dialog id="stats" aria-labelledby="stats-title">
     <header>
       <h2 id="stats-title">Table records</h2>
@@ -246,6 +286,7 @@
   <script src="records.js"></script>
   <script src="v32.js"></script>
   <script src="local-ai.js"></script>
+  <script src="ai-settings.js"></script>
   <script src="banter.js"></script>
   <script src="engine.js"></script>
   <script src="mobile.js"></script>

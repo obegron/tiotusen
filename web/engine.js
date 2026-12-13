@@ -637,7 +637,7 @@
   function personaDicts() {
     return roster().map((p, i) => [p, i]).sort((a, b) => b[0].strength - a[0].strength || a[1] - b[1]).map(([p]) => ({
       id: p.id, name: p.name, title: p.title, blurb: p.blurb, strength: p.strength, style: p.style, model: p.model,
-      kind: p.kind, avatar: p.avatar || `${p.id}.svg`, accent: p.accent, avatar_url: "avatars/" + (p.avatar || `${p.id}.svg`), can_think: p.kind === "value",
+      kind: p.kind, provider: p.provider, avatar: p.avatar || `${p.id}.svg`, accent: p.accent, avatar_url: "avatars/" + (p.avatar || `${p.id}.svg`), can_think: p.kind === "value",
     }));
   }
 
@@ -663,7 +663,7 @@
   }
   async function createBot(pid, seed) {
     const p = personaById(pid);
-    if (!p) throw new Error("Player unavailable. Check your local AI settings.");
+    if (!p) throw new Error("Player unavailable. Check AI players and their connections.");
     if (p.kind === "llm") return root.TioAI.bot(pid);
     if (p.kind === "value") return new ValueAgent(await loadModel("value", p.source), { temperature: p.temperature, skipDominated: p.skipDominated, roll_bonus: p.roll_bonus, seed });
     if (p.kind === "masked") return new MaskedPPOBot(await loadModel("ppo", p.source));
@@ -729,7 +729,7 @@
           continue;
         }
         const p = personas[it.next().value];
-        s.players.push({ seat: i, name: p.name, persona_id: p.id, title: p.title, is_human: false, local_ai: p.kind === "llm",
+        s.players.push({ seat: i, name: p.name, persona_id: p.id, title: p.title, is_human: false, local_ai: p.kind === "llm", provider: p.provider,
           avatar_url: p.avatar_url, accent: p.accent, strength: p.strength, can_think: p.can_think });
       }
       const seen = new Set();
@@ -752,6 +752,7 @@
       this.bots = {};
       for (const pl of this.players) {
         if (pl.is_human) continue;
+        if (pl.local_ai) pl.provider = personaById(pl.persona_id)?.provider;
         const botSeed = this.seed === null || this.seed === undefined ? null : this.seed * 31 + pl.seat;
         this.bots[pl.seat] = await createBot(pl.persona_id, botSeed);
       }

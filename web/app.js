@@ -104,92 +104,13 @@
   const player = (seat) => (S ? S.players[seat] : null);
 
   // ================================================================ LOBBY
-  function wireAI(ai) {
-    const dialog = $("#ai-dialog"), form = $("#ai-form"), open = $("#ai-open");
-    const enabled = $("#ai-enable"), test = $("#ai-test"), save = $("#ai-save"), result = $("#ai-result");
-    let config = { ...ai.defaults, ...store.get("localAI", {}) };
-    let testing = false, verified = "", generation = 0;
-    const fields = ai.profiles.map(p => {
-      const field = el("input", { list: "ai-options", placeholder: "Auto-detect", maxlength: 180 });
-      $("#ai-models").append(el("label", { class: "field" }, p.name, field));
-      return [p.id, field];
-    });
-    function read() {
-      return { enabled: enabled.checked, url: $("#ai-url").value.trim(),
-        temperature: Number($("#ai-temperature").value), talk: $("#ai-talk").checked, bust: $("#ai-bust").checked,
-        name: $("#ai-name").value.trim(), voice: $("#ai-voice").value.trim(),
-        models: Object.fromEntries(fields.map(([id, field]) => [id, field.value.trim()])) };
-    }
-    const key = options => JSON.stringify([options.url, options.models]);
-    function apply() {
-      ai.configure(config);
-      open.textContent = "Local AI players · " + (config.enabled ? "On" : "Off");
-    }
-    function update() {
-      $("#ai-settings").hidden = $("#ai-settings").disabled = !enabled.checked;
-      $("#ai-bust").disabled = !$("#ai-talk").checked;
-      test.disabled = testing;
-      save.disabled = enabled.checked && (testing || verified !== key(read()));
-    }
-    function status(message, error = false) {
-      result.textContent = message;
-      result.classList.toggle("bad", error);
-    }
-    open.hidden = false;
-    try { apply(); } catch { config = ai.defaults; apply(); }
-    open.onclick = () => {
-      enabled.checked = config.enabled;
-      $("#ai-url").value = config.url;
-      $("#ai-temperature").value = config.temperature;
-      $("#ai-talk").checked = config.talk;
-      $("#ai-bust").checked = config.bust;
-      $("#ai-name").value = config.name;
-      $("#ai-voice").value = config.voice;
-      for (const [id, field] of fields) field.value = config.models[id] || "";
-      detected = config.defaultModel;
-      verified = config.enabled ? key(config) : "";
-      status("");
-      update();
-      dialog.showModal();
-    };
-    $("#ai-close").onclick = () => dialog.close();
-    dialog.onclose = () => { generation++; ai.cancel(); testing = false; };
-    form.oninput = () => {
-      if (!enabled.checked) { generation++; ai.cancel(); testing = false; }
-      if (!testing && verified !== key(read())) status("Test the connection before saving.");
-      update();
-    };
-    let detected;
-    test.onclick = async () => {
-      if (!form.reportValidity()) return;
-      const attempt = ++generation, options = read();
-      verified = "";
-      testing = true;
-      status("Checking models and testing a move…");
-      update();
-      try {
-        const ids = await ai.test(options);
-        if (attempt !== generation) return;
-        $("#ai-options").replaceChildren(...ids.map(value => el("option", { value })));
-        verified = key(options);
-        detected = ids[0];
-        status(verified === key(read()) ? "Connected · " + ids.join(", ") : "Settings changed. Please test again.");
-      } catch (e) {
-        if (attempt !== generation) return;
-        status(e.message + ". Check the URL, browser permission, CORS and structured JSON support.", true);
-      } finally {
-        if (attempt === generation) { testing = false; update(); }
-      }
-    };
-    form.onsubmit = async e => {
-      e.preventDefault();
-      if (save.disabled) return;
-      config = { ...read(), defaultModel: detected || config.defaultModel };
-      apply();
-      store.set("localAI", config);
-      dialog.close();
-      await loadPersonas();
-    };
+  function approveCloud(opponents) {
+    const remote = personas.filter(p => opponents.includes(p.id) && p.provider === "openrouter");
+    if (!remote.length) return true;
+    const chat = window.TioAI.talkEnabled() ? " Recent table chat and victory speeches will also be shared." : "";
+    return confirm("Use OpenRouter for " + remote.map(p => p.name + " (" + p.model + ")").join(", ") +
+      "? Names, scores, dice, legal moves, recent results and personality go to OpenRouter and its model providers." +
+      chat + " Every decision uses a free request.");
   }
 
   async function loadPersonas() {
@@ -256,7 +177,7 @@
           el("div", {},
             el("div", { class: "persona-name" }, p.name),
             el("div", { class: "persona-title" }, p.title),
-            p.kind === "llm" ? el("span", { class: "tag" }, "Local AI") : stars(p.strength || 0))),
+            p.kind === "llm" ? el("span", { class: "tag" }, p.style) : stars(p.strength || 0))),
         el("p", { class: "persona-blurb" }, p.blurb),
         el("div", { class: "persona-meta" },
           p.style && p.kind !== "llm" ? el("span", { class: "tag" }, p.style) : null,
@@ -309,6 +230,7 @@
   }
 
   async function startGame(config) {
+    if (!approveCloud(config.opponents)) return;
     const btn = $("#start-btn");
     btn.disabled = true;
     btn.textContent = "Shuffling seats…";
@@ -365,9 +287,12 @@
     clearBubbles();
     const localAI = st.players.some(p => p.local_ai);
     $("#chat-panel").hidden = !localAI && !st.can_chat && !st.chat?.length && !st.last_words;
-    $("#chat-form .muted").textContent = localAI ? "Saved in this browser and shared with local AI."
+    const remote = st.players.some(p => p.provider === "openrouter");
+    $("#chat-form").classList.toggle("cloud-chat", remote);
+    $("#chat-form .muted").textContent = remote ? "Messages may be sent to OpenRouter and its providers."
+      : localAI ? "Saved in this browser and shared with local AI."
       : "Offline replies · Try saying hello or daring a bot.";
-    $("#chat-panel h2").textContent = localAI && store.get("localAI", {}).talk === false ? "Local AI" : "Table talk";
+    $("#chat-panel h2").textContent = localAI && store.get("localAI", {}).talk === false ? "AI players" : "Table talk";
     setupChat(st);
     $("#chat").replaceChildren();
     $("#chat-status").textContent = "";
@@ -964,7 +889,7 @@
       const send = el("button", { type: "submit", class: "btn primary small" }, "Send");
       const status = el("span", { class: "tiny", role: "status" });
       const form = el("form", {}, el("strong", {}, label), el("div", { class: "chat-row" }, input, send), status);
-      if (S.players.some(p => p.local_ai)) status.textContent = "Shared with local AI for a possible reply.";
+      if (S.players.some(p => p.local_ai)) status.textContent = S.players.some(p => p.provider === "openrouter") ? "May be shared with OpenRouter for a reply." : "Shared with local AI for a possible reply.";
       form.onsubmit = async event => {
         event.preventDefault();
         const comment = input.value.trim();
@@ -1012,6 +937,7 @@
   function rematch() {
     if (!S) return;
     const c = { ...S.config };
+    if (!approveCloud(c.opponents)) return;
     if (c.seed !== null && c.seed !== undefined) c.seed = Number(c.seed) + 1;
     $("#gameover").hidden = true;
     api("POST", "games", c).then(enterGame).catch((e) => alert(e.message));
@@ -1069,7 +995,7 @@
 
   // ---------------------------------------------------------------- wiring
   function wire() {
-    if (window.TioAI) wireAI(window.TioAI);
+    if (window.TioAI) window.wireAI(window.TioAI, el, loadPersonas, store);
     document.querySelectorAll("[data-stats]").forEach(button => button.addEventListener("click", () => {
       renderStats(false);
       $("#stats").showModal();
@@ -1111,7 +1037,7 @@
     document.querySelectorAll(".mini-dice").forEach((n) => n.append(...miniDice(n.dataset.faces.split(",").map(Number))));
 
     document.addEventListener("keydown", (e) => {
-      if ($("#stats").open || $("#ai-dialog").open) return;
+      if ($("#stats").open || $("#ai-dialog")?.open) return;
       if ($("#chat-form").contains(e.target) || $("#last-words").contains(e.target) || (e.target.matches && e.target.matches("input, select, textarea")) || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "Escape") {
         if (!$("#rules").hidden) { $("#rules").hidden = true; return; }
@@ -1136,7 +1062,8 @@
     if (!id) return;
     try {
       const st = await api("GET", `games/${id}`);
-      if (!st.terminal && st.players.some(p => p.local_ai) &&
+      if (!approveCloud(st.config.opponents)) { showLobby(); return; }
+      if (!st.terminal && st.players.some(p => p.local_ai && p.provider !== "openrouter") &&
           !confirm("Resume this game and send turns to your local AI server?")) {
         showLobby();
         return;

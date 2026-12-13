@@ -4,10 +4,11 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const requests = [], saved = new Map();
-let invalid = false, offline = false;
+let invalid = false, offline = false, limited = false;
 async function mockFetch(url, options) {
   const body = options.body && JSON.parse(options.body);
   requests.push({ url, options, body });
+  if (limited) return new Response(null, {status: 429});
   if (offline) throw new TypeError("Offline");
   if (url.endsWith("/models")) return Response.json({ data: [{ id: "default" }, { id: "second" }] });
   const props = body.response_format.json_schema.schema.properties;
@@ -216,3 +217,61 @@ assert.equal((await step()).agent_error, true);
 assert.equal(requests.length, last);
 assert(!(await roster()).some(p => p.kind === "llm"));
 console.log("Local AI checks passed", { turns, busts });
+
+// Browser player library and OpenRouter routing. Only use the mock transport.
+offline = false;
+const legacy = ai.library(config);
+assert.equal(legacy[0].id, "custom-ai");
+assert.equal(legacy[0].name, "Didi");
+assert.equal(legacy[0].voice, "Dry humor");
+const local = { id: "guest-l", ...ai.guest({ name: "Doris", voice: "Dry wit", strategy: "Cautious",
+  talk: "Quiet", avatar: "farmor", model: "test-local", url: "https://example.org", id: "ada", apiKey: "fake" }) };
+const cloud = { id: "guest-r", ...ai.guest({ name: "Ragnar", voice: "Confident Viking", strategy: "Aggressive",
+  provider: "openrouter", model: "lab/model:free", talk: "Lively" }) };
+assert.equal(local.id, "guest-l");
+assert(!("url" in local || "apiKey" in local));
+for (const bad of [{ avatar: "../test" }, { provider: "unknown" }, { strategy: "constructor" }, { talk: "bad" },
+  { model: "paid/model" }, { model: "model:free,paid" }, { name: " " }, { voice: "sk-or-credential" }]) {
+  assert.throws(() => ai.guest({ ...cloud, ...bad }));
+}
+const mixed = { ...config, routerEnabled: true, routerKey: "sk-or-test-only", routerModel: "openrouter/free",
+  guests: [local, cloud, { ...cloud, id: "guest-auto", model: "" }] };
+ai.configure(mixed);
+assert.equal(ai.personas().length, 6);
+assert.equal(ai.personas().find(p => p.id === "guest-auto").model, "openrouter/free");
+assert(!JSON.stringify(ai.personas()).includes(mixed.routerKey));
+const at = requests.length;
+await ai.bot(local.id).decide(g, players, moves, []);
+await ai.bot(cloud.id).decide(g, players, moves, [{ turn: g.turns_completed + 1, seat: 4, comment: "Hi" }]);
+const [here, there] = requests.slice(at);
+assert.equal(here.url, config.url + "/chat/completions");
+assert.equal(here.options.headers.Authorization, undefined);
+assert.equal(here.body.model, "test-local");
+assert.equal(here.body.response_format.json_schema.schema.properties.comment, undefined);
+assert(here.body.messages[1].content.includes("Prefer banking"));
+assert.equal(there.url, "https://openrouter.ai/api/v1/chat/completions");
+assert.equal(there.options.headers.Authorization, "Bearer " + mixed.routerKey);
+assert.equal(there.options.redirect, "error");
+assert.equal(there.body.model, cloud.model);
+assert(there.body.messages[1].content.includes("Confident Viking"));
+assert(there.body.response_format.json_schema.schema.properties.comment);
+const round = await api("POST", "games", { seed: 777, human_names: [], opponents: [cloud.id,local.id] });
+assert.equal(round.players[0].provider, "openrouter");
+assert.equal(round.players[1].provider, "local");
+assert(![...saved.values()].some(s => s.includes(mixed.routerKey)));
+const beforeInvalid = requests.length;
+await assert.rejects(ai.test({ ...mixed, provider: "openrouter", routerModel: "paid/model" }));
+assert.equal(requests.length, beforeInvalid);
+ai.configure({ ...mixed, routerEnabled: false });
+assert(!ai.personas().some(p => p.provider === "openrouter"));
+ai.configure({ ...mixed, enabled: false });
+assert(ai.personas().every(p => p.provider === "openrouter"));
+assert.equal(ai.personas().find(p => p.id === "ada").model, "openrouter/free");
+console.log("Player library and provider checks passed");
+limited = true;
+const beforeLimit = requests.length;
+const fallbackStep = await api("POST", "games/" + round.id + "/bot-step");
+assert.equal(fallbackStep.step.agent_error, true);
+await assert.rejects(ai.bot(cloud.id).decide(g, players, moves, []), /limit reached/);
+assert.equal(requests.length, beforeLimit + 1);
+console.log("Rate limit fallback passed");
