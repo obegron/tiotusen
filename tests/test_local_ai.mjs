@@ -99,12 +99,65 @@ for (const phrase of ["ON THE BOARD", "Before entry", "FINAL ROUND", "Recent ban
   assert(prompts.some(p => p.includes(phrase)), phrase);
 }
 assert(requests.some(r => r.body?.model === "second" && r.body.messages[1].content.includes("Greta")));
+await assert.rejects(api("POST", path + "/chat", { seat: null, comment: "Too late" }));
+for (const [names, seat, label] of [[[], null, "Spectator"], [["Kai", "Pat"], 3, "Pat"]]) {
+  const start = await api("POST", "games", { ...table, human_names: names, opponents: ["ada", "ada"], human_seat: "last" });
+  const game = "games/" + start.id;
+  assert(start.can_chat);
+  const oldCount = requests.length;
+  for (const bad of [{ seat: 0, comment: "No" }, { seat, comment: " " }, { seat, comment: "a".repeat(161) }]) {
+    await assert.rejects(api("POST", game + "/chat", bad));
+  }
+  const { chat: msg } = await api("POST", game + "/chat", { seat, comment: "  Nice try!  " });
+  assert.equal(msg.comment, "Nice try!");
+  assert.equal(requests.length, oldCount);
+  assert.equal(JSON.stringify(await api("GET", game)), JSON.stringify({ ...start, chat: [msg] }));
+  assert((await api("POST", game + "/bot-step")).step.chat);
+  const prompt = requests[oldCount].body.messages[1].content;
+  assert(prompt.includes(JSON.stringify([1, label, "human", "Nice try!"])));
+  assert(prompt.includes("latest human remark"));
+}
 ai.configure({ ...config, talk: false });
 const quiet = await api("POST", "games", table);
+assert(!quiet.can_chat);
+await assert.rejects(api("POST", "games/" + quiet.id + "/chat", { seat: null, comment: "Can't send" }));
 const step = async () => (await api("POST", "games/" + quiet.id + "/bot-step")).step;
 assert.equal((await step()).chat, undefined);
 assert(!requests.at(-1).body.messages[1].content.includes("Recent banter"));
 assert.equal(requests.at(-1).body.response_format.json_schema.schema.properties.comment, undefined);
+// A silent LLM still gets the last result, even after subsequent rolls.
+const bot = ai.bot("ada");
+const players = ["Greta", "Tio", "Siv", "Bosse", "Ada"].map(name => ({ name }));
+const g = { active_player: 4, scores: [8200, 10000, 10500, 9400, 9700], entered: Array(5).fill(true),
+  trigger_player: 1, final_turns_remaining: 2, turns_completed: 14, pot: 300, dice_remaining: 2,
+  available_indices: [4, 5], dice: [1, 6, 1, 6, 1, 2] };
+const moves = [{ kept_faces: [1], roll: true, pot_after: 400 }, { kept_faces: [1], roll: false, pot_after: 400 }];
+async function inspect(events) {
+  await bot.decide(g, players, moves, [], events);
+  return requests.at(-1).body.messages[1].content;
+}
+const bust = { turn: 14, type: "bust", player: 3, lost: 1650 };
+const lastPrompt = await inspect([bust, { type: "roll", player: 4 }]);
+assert(lastPrompt.includes('PREVIOUS TURN: "Bosse" busted, lost 1650 unbanked points. Banked score unchanged at 9400.'));
+assert(lastPrompt.includes("Eliminated from contention"));
+assert(lastPrompt.includes('Still to play after you, in order: ["Greta"]'));
+assert(lastPrompt.includes("Total pot needed to tie: 800. To take the lead: 850. Still needed to tie before this keep: 500."));
+assert(lastPrompt.includes("loses, choose a roll"));
+assert(!lastPrompt.includes("Recent banter"));
+g.scores[3] = 10500;
+const bank = { type: "bank", player: 3, amount: 1100 };
+const tie = await inspect([bank]);
+assert(tie.includes("banked 1100 points. Banked score now 10500."));
+assert(!tie.includes("Eliminated"));
+g.trigger_player = 3;
+g.final_turns_remaining = 4;
+g.scores[1] = 9000;
+g.scores[2] = 8800;
+assert((await inspect([bank])).includes("This bank started the final round."));
+g.trigger_player = null;
+g.scores[3] = 9100;
+assert(!(await inspect([bust])).includes("No turns left"));
+assert(!(await inspect([])).includes("PREVIOUS TURN"));
 invalid = true;
 assert.equal((await step()).agent_error, true);
 invalid = false;

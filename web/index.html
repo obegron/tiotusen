@@ -131,6 +131,15 @@
           <h2 class="section-title">Table talk</h2>
           <ol id="chat" role="log" aria-label="Local AI comments"></ol>
           <span id="chat-status" class="muted tiny" role="status"></span>
+          <form id="chat-form" hidden>
+            <label class="field" id="chat-as">Speak as<select id="chat-seat"></select></label>
+            <div class="chat-row">
+              <input id="chat-input" aria-label="Message to the table" maxlength="160" required autocomplete="off" placeholder="Say something…">
+              <button class="btn primary small" id="chat-send" type="submit">Send</button>
+            </div>
+            <span class="muted tiny">Saved in this browser and shared with local AI.</span>
+            <span class="tiny" id="chat-feedback" role="status"></span>
+          </form>
         </aside>
         <button class="btn ghost" data-stats>View stats</button>
         <aside class="log card">
@@ -148,7 +157,7 @@
         <button type="button" id="ai-close" class="btn ghost small">Cancel</button>
       </header>
       <label class="ctl toggle"><input type="checkbox" id="ai-enable"><span class="switch"></span>Enable local AI players</label>
-      <p class="muted">Run llama.cpp on this device. Only testing, starting or resuming a local AI game contacts it. Game requests include names, scores, dice, personality and, with table talk enabled, recent comments, banks and busts. Settings and games stay in this browser.</p>
+      <p class="muted">Run llama.cpp on this device. Only testing, starting or resuming a local AI game contacts it. Game requests include names, scores, dice, personality and the last turn’s result. Table talk also shares recent messages and results. Settings and games stay in this browser.</p>
       <fieldset id="ai-settings" hidden disabled>
         <label class="field">Server URL<input type="url" required id="ai-url" spellcheck="false" autocomplete="off"></label>
         <div class="ai-row">

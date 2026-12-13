@@ -362,6 +362,7 @@
     clearBubbles();
     $("#chat-panel").hidden = !st.players.some(p => p.local_ai);
     $("#chat-panel h2").textContent = store.get("localAI", {}).talk === false ? "Local AI" : "Table talk";
+    setupChat(st);
     $("#chat").replaceChildren();
     $("#chat-status").textContent = "";
     for (const msg of st.chat || []) appendChat(msg);
@@ -569,6 +570,12 @@
 
   function renderAll() {
     if (!S) return;
+    $("#chat-form").hidden = !S.can_chat;
+    const speaker = $("#chat-seat");
+    if (S.can_chat && S.is_human_turn && speaker.dataset.turn !== String(S.turns_completed)) {
+      speaker.dataset.turn = S.turns_completed;
+      if (!$("#chat-input").value) speaker.value = S.active_player;
+    }
     const interactive = S.is_human_turn && !busy;
     if (S.bonus_pending) renderSnapshot(tableFromState(S), { dead: true });
     else renderSnapshot(tableFromState(S), { interactive });
@@ -629,16 +636,50 @@
   }
 
   // ---------------------------------------------------------------- event log + animation
-  function appendChat({ seat, turn, comment, bust }) {
+  function setupChat(st) {
+    const humans = st.players.filter(p => p.is_human);
+    const select = $("#chat-seat");
+    delete select.dataset.turn;
+    select.replaceChildren(...humans.map(p => el("option", { value: p.seat }, p.name)));
+    $("#chat-as").hidden = humans.length < 2;
+    $("#chat-input").placeholder = humans.length ? "Say something…" : "Chat as spectator…";
+    $("#chat-input").value = "";
+    $("#chat-feedback").textContent = "";
+    $("#chat-send").disabled = false;
+    $("#chat-form").hidden = !st.can_chat;
+  }
+
+  async function sendChat(event) {
+    event.preventDefault();
+    const input = $("#chat-input"), button = $("#chat-send"), feedback = $("#chat-feedback");
+    const comment = input.value.trim(), speaker = $("#chat-seat").value;
+    if (!S?.can_chat || !comment || button.disabled) return;
+    const id = S.id;
+    button.disabled = true;
+    feedback.textContent = "Sending…";
+    try {
+      const { chat } = await api("POST", `games/${id}/chat`, { seat: speaker === "" ? null : Number(speaker), comment });
+      if (S?.id !== id) return;
+      appendChat(chat);
+      if (input.value.trim() === comment) input.value = "";
+      feedback.textContent = "";
+    } catch (e) {
+      if (S?.id === id) feedback.textContent = e.message;
+    } finally {
+      if (S?.id === id) button.disabled = false;
+    }
+  }
+
+  function appendChat({ seat, turn, comment, bust, human }) {
     const list = $("#chat");
     const follow = list.scrollHeight - list.scrollTop - list.clientHeight < 24;
-    const p = player(seat);
-    list.append(el("li", {}, avatarImg(p.avatar_url, ""),
+    const p = seat === null ? { name: "Spectator", avatar_url: "avatars/human.svg" } : player(seat);
+    list.append(el("li", { class: human ? "human-chat" : "" }, avatarImg(p.avatar_url, ""),
       el("div", {}, el("strong", {}, p.name), el("span", { class: "muted tiny" }, ` · Turn ${turn}${bust ? " · Bust" : ""}`),
         el("div", {}, comment))));
     if (list.childElementCount > 400) list.firstElementChild.remove();
     if (follow) list.scrollTop = list.scrollHeight;
-    $("#chat-status").textContent = "";
+    if (!human) $("#chat-status").textContent = "";
   }
 
   function logLine(ev) {
@@ -983,6 +1024,7 @@
     $("#human-count").addEventListener("change", setupHumans);
     $("#seat").value = store.get("seat", "random");
     setupHumans();
+    $("#chat-form").addEventListener("submit", sendChat);
     $("#start-btn").addEventListener("click", () => startGame(lobbyConfig()));
     $("#roll-btn").addEventListener("click", () => act("roll"));
     $("#bank-btn").addEventListener("click", () => act("bank"));
@@ -1001,7 +1043,7 @@
 
     document.addEventListener("keydown", (e) => {
       if ($("#stats").open || $("#ai-dialog").open) return;
-      if ((e.target.matches && e.target.matches("input, select, textarea")) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if ($("#chat-form").contains(e.target) || (e.target.matches && e.target.matches("input, select, textarea")) || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "Escape") {
         if (!$("#rules").hidden) { $("#rules").hidden = true; return; }
         selected.clear(); renderAll(); return;

@@ -808,7 +808,7 @@
         final_round: { active: g.trigger_player !== null, trigger_player: g.trigger_player, turns_remaining: g.final_turns_remaining },
         terminal: g.terminal, truncated: g.truncated, winners: g.winners.slice(),
         legal: human && !g.bonus_pending ? this.legalSelections() : [],
-        hint_available: true,
+        can_chat: !!this.canChat(), hint_available: true,
       };
       if (includeLog) { st.log = this.events.slice(-120); st.chat = this.chat; }
       return st;
@@ -869,6 +869,22 @@
       const msg = { seat, turn, comment, bust };
       this.chat.push(msg);
       if (this.chat.length > MAX_LOG) this.chat.shift();
+      return msg;
+    }
+
+    canChat() {
+      return !this.game.terminal && root.TioAI?.talkEnabled() && this.players.some(p => p.local_ai);
+    }
+
+    humanChat(seat, text) {
+      if (!this.canChat()) throw new ApiError("Table talk is unavailable.", 409);
+      const spectator = seat === null && !this.players.some(p => p.is_human);
+      if (!spectator && !(Number.isInteger(seat) && this.players[seat]?.is_human)) {
+        throw new ApiError("Choose a human player.");
+      }
+      if (typeof text !== "string" || !text.trim() || text.length > 160) throw new ApiError("Use 1–160 characters.");
+      const msg = this.say(seat, this.game.turns_completed + 1, text.trim());
+      msg.human = true;
       return msg;
     }
 
@@ -1007,6 +1023,11 @@
         return { ok: true };
       }
       if (method === "GET" && !sub) return s.state(true);
+      if (method === "POST" && sub === "chat") {
+        const chat = s.humanChat(body.seat, body.comment);
+        persist(s);
+        return { chat };
+      }
       let out = null;
       if (method === "POST" && sub === "action") out = s.humanAction(body.indices || [], body.action || "");
       else if (method === "POST" && sub === "bot-step") out = await s.botStep();
