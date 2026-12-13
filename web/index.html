@@ -166,7 +166,7 @@
         </div>
         <p class="muted tiny">Allow local network access if prompted. Testing sends a sample move to each selected model.</p>
         <p id="ai-result" role="status"></p>
-        <label class="ctl toggle"><input type="checkbox" id="ai-talk"><span class="switch"></span>Table talk</label>
+        <label class="ctl toggle"><input type="checkbox" id="ai-talk"><span class="switch"></span>Table talk · winners get the last word</label>
         <label class="ctl toggle"><input type="checkbox" id="ai-bust"><span class="switch"></span>React to busts · extra wait</label>
         <details>
           <summary>Models by player</summary>
@@ -199,6 +199,7 @@
   <div id="gameover" class="modal" hidden>
     <div class="modal-card">
       <div id="go-title" class="go-title"></div>
+      <section id="last-words" aria-label="Last word" aria-live="polite"></section>
       <ol id="go-standings" class="standings"></ol>
       <div class="modal-actions">
         <button class="btn ghost" data-stats>Stats</button>

@@ -810,6 +810,7 @@
         legal: human && !g.bonus_pending ? this.legalSelections() : [],
         can_chat: !!this.canChat(), hint_available: true,
       };
+      if (g.terminal && this.hasTableTalk()) st.last_words = this.chat.filter(m => m.winner);
       if (includeLog) { st.log = this.events.slice(-120); st.chat = this.chat; }
       return st;
     }
@@ -872,8 +873,12 @@
       return msg;
     }
 
+    hasTableTalk() {
+      return !!root.TioAI?.talkEnabled() && this.players.some(p => p.local_ai);
+    }
+
     canChat() {
-      return !this.game.terminal && root.TioAI?.talkEnabled() && this.players.some(p => p.local_ai);
+      return !this.game.terminal && this.hasTableTalk();
     }
 
     humanChat(seat, text) {
@@ -886,6 +891,37 @@
       const msg = this.say(seat, this.game.turns_completed + 1, text.trim());
       msg.human = true;
       return msg;
+    }
+
+    lastWord(seat, text, human = false) {
+      const g = this.game;
+      if (!g.terminal || !this.hasTableTalk() || g.truncated || !g.winners.includes(seat) ||
+          this.players[seat].is_human !== human || this.chat.some(m => m.winner && m.seat === seat)) {
+        throw new ApiError("Only winners may post one closing line each.", 409);
+      }
+      if (typeof text !== "string" || !text.trim() || text.length > 160) throw new ApiError("Use 1–160 characters.");
+      const msg = this.say(seat, g.turns_completed, text.trim());
+      msg.winner = true;
+      msg.human = human;
+      return msg;
+    }
+
+    async celebrate() {
+      const g = this.game;
+      if (!this.hasTableTalk() || g.truncated) return;
+      for (const seat of g.winners) {
+        const bot = this.bots[seat];
+        if (!bot) continue;
+        let line;
+        try {
+          line = await bot.celebrate?.(seat, this.players, g, this.chat);
+        } catch { /* The result stands even if the model is offline. */ }
+        if (!line || this.chat.slice(-10).some(m => m.comment === line)) {
+          line = g.winners.length > 1 ? "Room for all of us at the top. Well played!" :
+            "I’ll take the win. Who’s up for a rematch?";
+        }
+        this.lastWord(seat, line);
+      }
     }
 
     async reactions(events) {
@@ -1023,8 +1059,8 @@
         return { ok: true };
       }
       if (method === "GET" && !sub) return s.state(true);
-      if (method === "POST" && sub === "chat") {
-        const chat = s.humanChat(body.seat, body.comment);
+      if (method === "POST" && (sub === "chat" || sub === "last-word")) {
+        const chat = sub === "last-word" ? s.lastWord(body.seat, body.comment, true) : s.humanChat(body.seat, body.comment);
         persist(s);
         return { chat };
       }
@@ -1034,6 +1070,10 @@
       else if (method === "POST" && sub === "hint") return await s.hint();
       if (out) {
         if (!out.step?.agent_error) await s.reactions(out.events);
+        if (s.game.terminal && s.hasTableTalk()) {
+          await s.celebrate();
+          out.state = s.state();
+        }
         persist(s);
         return out;
       }

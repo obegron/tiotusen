@@ -512,8 +512,14 @@ img[src$="ada.svg#custom-ai"] { filter: hue-rotate(48deg); }
 
 #chat-form { display: grid; gap: 6px; margin-top: 10px; }
 .chat-row { display: flex; gap: 6px; }
-#chat-input { flex: 1; min-width: 0; background: var(--card2); color: var(--text); border: 1px solid var(--line); padding: 8px; border-radius: 8px; font-size: 16px; }
+#chat-input, #last-words input { flex: 1; min-width: 0; background: var(--card2); color: var(--text); border: 1px solid var(--line); padding: 8px; border-radius: 8px; font-size: 16px; }
 #chat-as select { max-width: 100%; }
 #chat .human-chat strong { color: var(--gold); }
 #chat-feedback:empty { display: none; }
 #chat-panel { max-height: none; }
+
+#last-words:not(:empty) { margin-top: 16px; padding: 12px; border-left: 3px solid var(--gold); border-radius: 8px; background: var(--card2); overflow-wrap: anywhere; }
+#last-words p { margin: 0; line-height: 1.45; }
+#last-words strong, #chat [data-winner] strong { color: var(--gold); }
+#last-words > * + *, #last-words .chat-row { margin-top: 8px; }
+#last-words input { background: var(--bg2); }

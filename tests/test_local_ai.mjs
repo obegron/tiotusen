@@ -13,7 +13,7 @@ async function mockFetch(url, options) {
   const props = body.response_format.json_schema.schema.properties;
   const answer = {};
   if (props.move) answer.move = invalid ? 999 : props.move.maximum; // best bank if available
-  if (props.comment) answer.comment = props.move ? `Remark #${requests.length}!` : "Ouch!";
+  if (props.comment) answer.comment = props.move ? `Remark #${requests.length}!` : body.messages[0].content.startsWith("GAME OVER") ? "Well played!" : "Ouch!";
   return Response.json({ choices: [{ message: { content: JSON.stringify(answer) } }] });
 }
 function load() {
@@ -70,7 +70,11 @@ while (!st.terminal && turns++ < 2500) {
 assert(st.terminal && !st.truncated);
 assert.equal(actors.size, 6);
 assert(busts > 0 && silent > 0);
-assert.equal(requests.length - gameStart, turns + busts);
+assert.equal(requests.length - gameStart, turns + busts + st.winners.length);
+assert.equal(st.last_words.length, st.winners.length);
+assert(st.last_words.every(m => m.winner && st.winners.includes(m.seat) && m.turn === st.turns_completed));
+assert.equal(st.last_words[0].comment, "Well played!");
+assert.equal(requests.at(-1).body.response_format.json_schema.schema.properties.move, undefined);
 const contexts = requests.slice(gameStart).map(r => r.body.messages[1].content)
   .filter(p => p.includes("Recent banter")).map(p => p.split("\n"));
 const rows = (lines, label) => JSON.parse(lines.find(l => l.startsWith(label)).split(": ").slice(1).join(": "));
@@ -83,6 +87,7 @@ for (const lines of contexts) {
   assert(rows(lines, "Actual results").every(row => row[0] <= turn));
 }
 const chat = (await api("GET", path)).chat;
+assert.equal(chat.at(-1).winner, true);
 assert(chat.length > 10 && chat.length <= 400);
 const resumed = load();
 resumed.TioAI.configure(config);
@@ -117,6 +122,38 @@ for (const [names, seat, label] of [[[], null, "Spectator"], [["Kai", "Pat"], 3,
   assert(prompt.includes(JSON.stringify([1, label, "human", "Nice try!"])));
   assert(prompt.includes("latest human remark"));
 }
+// A human ends the game. The winner can be a different seat or several seats.
+async function finish(scores, talk = true) {
+  const start = await api("POST", "games", { seed: 7, human_names: ["Sam"], human_seat: "last", opponents: ["ada", "farmor"] });
+  const key = "tiotusen.local.sessions", data = JSON.parse(saved.get(key));
+  Object.assign(data[start.id].game, { scores, entered: [true, true, true], trigger_player: 0,
+    final_turns_remaining: 1, active_player: 2, turns_completed: 32, has_bonus: false,
+    dice: [1,2,2,3,3,4], saved: Array(6).fill(false), pot: 0 });
+  saved.set(key, JSON.stringify(data));
+  const game = load();
+  game.TioAI.configure({ ...config, talk });
+  const route = "games/" + start.id;
+  const call = game.TioLocal.api;
+  const { state } = await call("POST", route + "/action", { action: "bank", indices: [0] });
+  assert(state.terminal);
+  return { state, post: seat => call("POST", route + "/last-word", { seat, comment: "Good game!" }),
+    reload: () => call("GET", route) };
+}
+const shared = await finish([10100, 9000, 10000]);
+assert(requests.at(-1).body.messages[0].content.includes("shared first"));
+assert.equal(shared.state.last_words[0].seat, 0);
+await assert.rejects(shared.post(0));
+await assert.rejects(shared.post(1));
+await shared.post(2);
+await assert.rejects(shared.post(2));
+assert.equal((await shared.reload()).last_words.length, 2);
+const count = requests.length;
+assert.equal((await finish([10100, 10200, 9300])).state.last_words[0].seat, 1);
+assert.equal((await finish([10100, 9000, 9300], false)).state.last_words, undefined);
+assert.equal(requests.length, count);
+offline = true;
+assert((await finish([10100, 9000, 9300])).state.last_words[0].comment);
+offline = false;
 ai.configure({ ...config, talk: false });
 const quiet = await api("POST", "games", table);
 assert(!quiet.can_chat);

@@ -670,12 +670,12 @@
     }
   }
 
-  function appendChat({ seat, turn, comment, bust, human }) {
+  function appendChat({ seat, turn, comment, bust, human, winner }) {
     const list = $("#chat");
     const follow = list.scrollHeight - list.scrollTop - list.clientHeight < 24;
     const p = seat === null ? { name: "Spectator", avatar_url: "avatars/human.svg" } : player(seat);
-    list.append(el("li", { class: human ? "human-chat" : "" }, avatarImg(p.avatar_url, ""),
-      el("div", {}, el("strong", {}, p.name), el("span", { class: "muted tiny" }, ` · Turn ${turn}${bust ? " · Bust" : ""}`),
+    list.append(el("li", { class: human ? "human-chat" : "", "data-winner": winner ? seat : null }, avatarImg(p.avatar_url, ""),
+      el("div", {}, el("strong", {}, p.name), el("span", { class: "muted tiny" }, winner ? " · Last word" : ` · Turn ${turn}${bust ? " · Bust" : ""}`),
         el("div", {}, comment))));
     if (list.childElementCount > 400) list.firstElementChild.remove();
     if (follow) list.scrollTop = list.scrollHeight;
@@ -922,6 +922,43 @@
   }
 
   // ---------------------------------------------------------------- game over
+  function showLastWords() {
+    const box = $("#last-words");
+    box.replaceChildren();
+    if (!S.last_words || S.truncated) return;
+    for (const msg of S.last_words) {
+      if (!$(`#chat [data-winner="${msg.seat}"]`)) appendChat(msg);
+      box.append(el("p", {}, el("strong", {}, player(msg.seat).name), ` “${msg.comment}”`));
+    }
+    for (const seat of S.winners) {
+      const p = player(seat);
+      if (!p.is_human || S.last_words.some(m => m.seat === seat)) continue;
+      const label = `${p.name}, you get the last word`;
+      const input = el("input", { placeholder: "Say something…", "aria-label": label, maxlength: 160, required: true });
+      const send = el("button", { type: "submit", class: "btn primary small" }, "Send");
+      const status = el("span", { class: "tiny", role: "status" });
+      const form = el("form", {}, el("strong", {}, label), el("div", { class: "chat-row" }, input, send), status);
+      form.onsubmit = async event => {
+        event.preventDefault();
+        const comment = input.value.trim();
+        if (!comment || send.disabled) return;
+        const id = S.id;
+        send.disabled = true;
+        try {
+          const { chat } = await api("POST", `games/${id}/last-word`, { seat, comment });
+          if (S?.id !== id) return;
+          S.last_words.push(chat);
+          appendChat(chat);
+          form.replaceWith(el("p", {}, el("strong", {}, p.name), ` “${chat.comment}”`));
+        } catch (e) {
+          status.textContent = e.message;
+          send.disabled = false;
+        }
+      };
+      box.append(form);
+    }
+  }
+
   function showGameOver() {
     if (!S || !S.terminal) return;
     const winners = S.winners.map((s) => S.players[s]);
@@ -932,10 +969,11 @@
       avatarImg(w.avatar_url, ""),
       el("h2", {}, humanWon ? (winners.length > 1 ? "A shared victory!" : "You win!") : `${winners.map((x) => x.name).join(" & ")} win${winners.length > 1 ? "" : "s"}`),
       el("div", { class: "muted" }, S.truncated ? "The game hit the turn limit." : humanWon ? "Ten thousand and change. Well rolled." : S.human_seat == null ? `${fmt(w.score)} points` : "Better luck next time."));
+    showLastWords();
     const ranking = S.players.slice().sort((a, b) => b.score - a.score);
-    $("#go-standings").replaceChildren(...ranking.map((p, k) =>
+    $("#go-standings").replaceChildren(...ranking.map(p =>
       el("li", { class: S.winners.includes(p.seat) ? "win" : "" },
-        el("span", { class: "rank" }, k + 1), avatarImg(p.avatar_url, ""),
+        el("span", { class: "rank" }, ranking.findIndex(other => other.score === p.score) + 1), avatarImg(p.avatar_url, ""),
         el("span", {}, p.name, p.is_human ? "" : el("span", { class: "muted tiny" }, ` · ${p.title}`)),
         el("span", { class: "sc" }, fmt(p.score)))));
     $("#gameover").hidden = false;
@@ -1043,7 +1081,7 @@
 
     document.addEventListener("keydown", (e) => {
       if ($("#stats").open || $("#ai-dialog").open) return;
-      if ($("#chat-form").contains(e.target) || (e.target.matches && e.target.matches("input, select, textarea")) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if ($("#chat-form").contains(e.target) || $("#last-words").contains(e.target) || (e.target.matches && e.target.matches("input, select, textarea")) || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "Escape") {
         if (!$("#rules").hidden) { $("#rules").hidden = true; return; }
         selected.clear(); renderAll(); return;
