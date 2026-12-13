@@ -57,14 +57,44 @@
       const pool = voice[topic] || this.lines.common[topic];
       const used = new Set(chat.slice(-24).map(m => m.line));
       const fresh = pool.filter(t => !used.has(t));
-      if (!fresh.length && !["win", "tie"].includes(topic)) return null;
-      const choices = fresh.length ? fresh : pool;
-      const line = choices[Math.floor(this.draw(turn, seat, topic) * choices.length)];
+      if (!fresh.length) return null;
+      const line = fresh[Math.floor(this.draw(turn, seat, topic) * fresh.length)];
       const name = target === null ? "" : this.players[target].name;
       const address = name && name !== "You" ? name + "! " : "";
       const m = this.memory[seat];
       const comment = address + line.replace("{lost}", m.lost).replace("{count}", Math.abs(m.run));
       return { seat, turn, topic, mood, line, comment, target };
+    }
+
+    closing(g, seat, chat) {
+      const id = this.players[seat].persona_id, voice = this.lines[id];
+      if (!voice) return null;
+      const score = g.scores[seat];
+      const margin = score - Math.max(...g.scores.filter((_, i) => i !== seat));
+      const finish = seat === g.trigger_player ? "hold" : "steal";
+      const topics = g.winners.length > 1 ? ["tie"] :
+        margin <= 250 ? ["close", finish, "win"] : [finish, "win"];
+      const key = "tiotusen.closings." + id;
+      let recent = [];
+      try {
+        const saved = JSON.parse(root.localStorage.getItem(key));
+        if (Array.isArray(saved)) recent = saved;
+      } catch { /* Storage is optional. */ }
+
+      // Prefer the specific finish. Exhaust the eligible lines before cycling
+      // back to the least recently heard one, even across different games.
+      const render = line => line.replace("{score}", score).replace("{margin}", margin);
+      const spoken = new Set(chat.filter(m => m.winner).map(m => m.comment));
+      const pools = topics.map(topic => voice[topic].filter(line => !spoken.has(render(line))));
+      const eligible = pools.flat();
+      if (!eligible.length) return null;
+      const fresh = pools.map(pool => pool.filter(line => !recent.includes(line))).find(pool => pool.length);
+      const line = fresh ? fresh[Math.floor(this.draw(g.turns_completed, seat, "closing") * fresh.length)]
+        : recent.find(line => eligible.includes(line));
+      try {
+        root.localStorage.setItem(key, JSON.stringify([...recent.filter(t => t !== line), line].slice(-32)));
+      } catch { /* Keep the closing line even when saves are disabled. */ }
+      return render(line);
     }
 
     before(g, step, chat) {

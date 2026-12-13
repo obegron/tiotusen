@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../web/banter.js";
 
-let saved;
-globalThis.localStorage = { getItem: () => saved, setItem: (_, value) => { saved = value; } };
+const saved = new Map();
+globalThis.localStorage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) };
 const load = async (path, binary) => {
   const b = readFileSync(new URL("../web/" + path, import.meta.url));
   return binary ? b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) : JSON.parse(b);
@@ -42,7 +42,27 @@ for (const [comment, topic] of [["hey", "hello"], ["well played", "thanks"], ["I
   assert.equal(b.before(g, move, [{ human: true, turn: 7, seat: null, comment }]).topic, topic);
 }
 
+for (const [id, voice] of Object.entries(lines)) {
+  if (id === "common") continue;
+  const table = new TioBanter(lines, [{ persona_id: id }, { persona_id: id }], "normal", 42);
+  for (const [topic, lead, gap] of [["hold", 0, 900], ["steal", 1, 900], ["close", 1, 50], ["tie", 0, 0]]) {
+    saved.clear();
+    const result = { scores: [11000, 11000 - gap], winners: gap ? [0] : [0,1], trigger_player: lead, turns_completed: 62 };
+    const seen = new Set();
+    for (const template of voice[topic]) {
+      const line = table.closing(result, 0, []);
+      assert.ok(voice[topic].some(t => t.replace("{score}", 11000).replace("{margin}", gap) === line));
+      assert.ok(!seen.has(line));
+      seen.add(line);
+    }
+    const next = table.closing(result, 0, []);
+    if (gap) assert.ok(!seen.has(next));
+    else assert.equal(next, [...seen][0]);
+  }
+}
+
 async function play(banter, reload = false) {
+  saved.clear();
   let api = await engine("start");
   let s = await api("POST", "games", { seed: 25, opponents: ["farmor","gambler","lasse"], human_names: [], banter });
   assert.equal(s.can_chat, banter !== "off");

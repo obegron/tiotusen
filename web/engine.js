@@ -930,7 +930,7 @@
         if (!bot) continue;
         let line;
         try {
-          line = this.banter?.line(seat, g.turns_completed, g.winners.length > 1 ? "tie" : "win", this.chat)?.comment
+          line = this.banter?.closing(g, seat, this.chat)
             || await bot.celebrate?.(seat, this.players, g, this.chat);
         } catch { /* The result stands even if the model is offline. */ }
         if (!line || this.chat.slice(-10).some(m => m.comment === line)) {

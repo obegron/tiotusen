@@ -42,15 +42,21 @@
     "boast": [
       "This pot never stood a chance.",
       "I'm just warming up now.",
-      "Watch how a champion rolls."
+      "Watch how a champion rolls.",
+      "I can afford a little theatre.",
+      "Watch the wrist."
     ],
     "bust": [
       "Well that aged like milk.",
-      "Let’s leave that out of the highlights."
+      "Let’s leave that out of the highlights.",
+      "Let’s skip the replay.",
+      "I’ll have a quiet word with the dice."
     ],
     "tease": [
       "Loud boast, quiet dice. Classic.",
-      "I liked the speech better than the roll."
+      "I liked the speech better than the roll.",
+      "Excellent delivery. Shame about the score.",
+      "The dice appear to disagree."
     ],
     "lead": [
       "I’ll take the top spot from here."
@@ -70,45 +76,83 @@
       "Big pot, long game. Still patient."
     ],
     "final": [
-      "Worst case I get practice. Best case I win."
+      "Worst case I get practice. Best case I win.",
+      "Last turn. I know the number I need.",
+      "I’ve left myself some work to do.",
+      "Time to earn the title."
     ],
     "win": [
       "Same time next week? I'll bring snacks.",
       "I'll leave the chair warm for whoever tries next.",
-      "The crown still fits."
+      "The crown still fits.",
+      "Put {score} next to my name.",
+      "I’ll be here when you’re ready to try again."
     ],
     "tie": [
       "Shared first. Still tasted like victory.",
-      "Great minds rolled alike today."
+      "Great minds rolled alike today.",
+      "We’ll need a wider throne.",
+      "Matching {score} deserves a handshake.",
+      "A fellow perfectionist. Welcome.",
+      "I’ll have another crown made."
     ],
     "reply": [
       "Dared me? How adorable. Watch this.",
       "Brave words. Terrible timing for you."
     ],
     "hello": [
-      "The champion is seated."
+      "The champion is seated.",
+      "Shall we begin?",
+      "Good to see some competition."
     ],
     "rattled": [
-      "I’m going to need a moment with my coach."
+      "I’m going to need a moment with my coach.",
+      "One moment. Adjusting the crown.",
+      "That was an expensive lesson."
     ],
     "streak": [
-      "I could do this in my sleep."
+      "I could do this in my sleep.",
+      "I’m finding my rhythm.",
+      "These things tend to add up."
+    ],
+    "hold": [
+      "I set the mark. It held.",
+      "{score}. Exactly as much pressure as I needed.",
+      "Watching you chase it was the hard part.",
+      "Same chair. Still mine."
+    ],
+    "steal": [
+      "You left me one turn. Generous.",
+      "I do like having the last say.",
+      "That was a fine target. I went a little further.",
+      "I timed my entrance for the final round."
+    ],
+    "close": [
+      "{margin} points. Enough.",
+      "That one nearly cost me the crown.",
+      "I might actually remember this one."
     ]
   },
   "v32": {
     "boast": [
       "I have never been this greedy and right.",
-      "I want everyone watching this next roll."
+      "I want everyone watching this next roll.",
+      "Gather round. This could be spectacular.",
+      "I can feel the suspense from here."
     ],
     "bust": [
       "I just bought a front-row seat to my own failure.",
       "I should start charging admission for that disaster.",
-      "Who invited that die?"
+      "Who invited that die?",
+      "Everyone look over there for a second.",
+      "Well, at least I got a reaction."
     ],
     "tease": [
       "Loud boasts, quiet consequences. Lovely combo.",
       "All that confidence and the dice said no.",
-      "Should we clap anyway?"
+      "Should we clap anyway?",
+      "You really had the room for a second.",
+      "The timing on that punchline!"
     ],
     "lead": [
       "Nice of you to let me borrow the lead.",
@@ -132,43 +176,82 @@
     ],
     "final": [
       "Nothing to lose and everything to prove, let's go.",
-      "I've got one shot and absolutely no shame."
+      "I've got one shot and absolutely no shame.",
+      "One last chance to steal the show.",
+      "Keep my chair warm. I’m still in this.",
+      "Everyone watching? I need a big finish."
     ],
     "win": [
       "That's how a silver fox closes a trap.",
-      "Best table in town. Same crowd for the rematch?"
+      "Best table in town. Same crowd for the rematch?",
+      "Same faces next time, please. I like this lot.",
+      "I want a photo of that {score} before we reset."
     ],
     "tie": [
-      "A tie this close deserves a rematch and a snack."
+      "A tie this close deserves a rematch and a snack.",
+      "My favourite kind of win. Company!",
+      "Move over a little. We all fit.",
+      "A shared spotlight looks good on us.",
+      "A victory party with co-hosts!",
+      "I knew I liked the company here."
     ],
     "reply": [
       "Dared me? Sweetheart, I don't take dares, I take pots.",
       "I love an audience and I never disappoint one."
     ],
     "hello": [
-      "Pull up a chair! Who’s keeping score?"
+      "Pull up a chair! Who’s keeping score?",
+      "Scoot over, I’m joining in!",
+      "Hello, you lovely troublemakers."
     ],
     "rattled": [
-      "Someone distract me before I start counting what I lost."
+      "Someone distract me before I start counting what I lost.",
+      "Can someone else tell a joke for a minute?",
+      "I could use a little cheering section."
     ],
     "streak": [
-      "Keep the party going!"
+      "Keep the party going!",
+      "I do love a good run in good company.",
+      "Somebody start a slow clap."
+    ],
+    "hold": [
+      "I set the score and got a whole show for free.",
+      "I was watching everyone’s faces. You nearly had me.",
+      "{score} held! Group photo, please.",
+      "I’ve never enjoyed waiting quite so much."
+    ],
+    "steal": [
+      "Did anyone get my good side as I passed?",
+      "What an opening act you put on for me!",
+      "I couldn’t let the party end without a surprise.",
+      "You gave me the floor. I took first."
+    ],
+    "close": [
+      "Only {margin} between us! Come sit next to me.",
+      "I nearly started cheering for the wrong winner.",
+      "I think we all held our breath for that one."
     ]
   },
   "farmor": {
     "boast": [
       "Watch a grandmother close a deal properly.",
-      "Just one more helping, dear."
+      "Just one more helping, dear.",
+      "Don’t tell the grandchildren I did this.",
+      "Oh, go on then. Another little roll."
     ],
     "bust": [
       "Well I've eaten my porridge for nothing.",
       "That's going straight in the family album.",
-      "Oh crumbs. The whole tin."
+      "Oh crumbs. The whole tin.",
+      "Well, there goes Sunday’s best pudding.",
+      "I’m going to need a bigger biscuit."
     ],
     "tease": [
       "All that talk and the dice said otherwise.",
       "Big words, little dice, what a combination.",
-      "Even my biscuits last longer than that boast."
+      "Even my biscuits last longer than that boast.",
+      "That puffed up nicely. Then it sank.",
+      "Oh dear. Shall I pretend I didn’t hear that?"
     ],
     "lead": [
       "You'll have to do better than that dear."
@@ -187,43 +270,82 @@
       "I'll take my eggs and count them slowly."
     ],
     "final": [
-      "A grandmother does not know the word quit."
+      "A grandmother does not know the word quit.",
+      "Still time to pull something out of the oven.",
+      "One last helping might just do it.",
+      "I’ve a bit of catching up to do, dear."
     ],
     "win": [
       "I've won this with butter and patience.",
       "Tell your grandchildren I was here first.",
-      "A little patience and a lot of butter."
+      "A little patience and a lot of butter.",
+      "Who’d like a second helping?",
+      "I’ll put {score} on the fridge."
     ],
     "tie": [
-      "A tie means nobody has to do the washing up."
+      "A tie means nobody has to do the washing up.",
+      "I’ll fetch another plate.",
+      "Plenty of cake to go round at the top.",
+      "Same score! You can sit beside me next time.",
+      "I’ve got enough ribbon for everyone.",
+      "Let’s split the last biscuit."
     ],
     "reply": [
       "Oh you sweet child, sit down and watch.",
       "I've outwitted better challengers before breakfast."
     ],
     "hello": [
-      "Hello, love. Biscuit?"
+      "Hello, love. Biscuit?",
+      "Tea’s on. Make yourself at home.",
+      "I brought the good biscuits today."
     ],
     "rattled": [
-      "I think I’ll put the kettle on."
+      "I think I’ll put the kettle on.",
+      "Pass the tea. I need both hands for this cup.",
+      "I’ll just straighten the tablecloth a moment."
     ],
     "streak": [
-      "That’s a lovely little nest egg I’m building."
+      "That’s a lovely little nest egg I’m building.",
+      "Little by little, that’s how the tin fills up.",
+      "I could knit a scarf out of this run."
+    ],
+    "hold": [
+      "I put the lid on at {score}. Kept beautifully.",
+      "You all had a go. Now come and get a biscuit.",
+      "My hands shook more watching than rolling.",
+      "That little nest egg saw me through."
+    ],
+    "steal": [
+      "You left the back door open, love.",
+      "I only needed one more turn. And a strong cup of tea.",
+      "Just in time. The oven’s beeping.",
+      "I tucked {score} away while you were setting the table."
+    ],
+    "close": [
+      "{margin} points! That’s thinner than my pancakes.",
+      "That close? I nearly dropped the good china.",
+      "We’ll need my reading glasses to see that gap."
     ]
   },
   "gambler": {
     "boast": [
       "This pot was born for a hero.",
       "The dice and I have unfinished business.",
-      "I’d bet my good shoes on this."
+      "I’d bet my good shoes on this.",
+      "Make room for a much bigger pot.",
+      "What could possibly go wrong?"
     ],
     "bust": [
       "I handed that one over personally.",
-      "There go the shoes."
+      "There go the shoes.",
+      "I take back everything I said about these socks.",
+      "Where’s the part where I get lucky?"
     ],
     "tease": [
       "Gravity is a harsher critic than I am.",
-      "I hope you kept the receipt for that prediction."
+      "I hope you kept the receipt for that prediction.",
+      "I’m usually the one who does that!",
+      "Great pitch. Tough crowd."
     ],
     "lead": [
       "The throne looks nice up here. Care to visit?",
@@ -244,42 +366,81 @@
       "That pot is safe. My ambition isn't."
     ],
     "final": [
-      "One last roll from legend status."
+      "One last roll from legend status.",
+      "This is the turn I’ve been waiting for!",
+      "I need a miracle. Those are my specialty.",
+      "Come on, lucky socks. Now or never."
     ],
     "win": [
       "Fortune finally stopped visiting and moved in.",
-      "I’m buying the first round!"
+      "I’m buying the first round!",
+      "Write down {score}. Underline it twice.",
+      "Who wants to hear how I planned the whole thing?"
     ],
     "tie": [
-      "A tie means we're all magnificent."
+      "A tie means we're all magnificent.",
+      "We’ll need a bigger victory lap.",
+      "We hit the same jackpot!",
+      "Let’s all take a bow on three.",
+      "What are the odds of that finish?",
+      "Everyone grab a corner of the trophy!"
     ],
     "reply": [
       "You dare me? Consider this my acceptance speech.",
       "Challenges are just victories with extra steps."
     ],
     "hello": [
-      "Feeling lucky tonight?"
+      "Feeling lucky tonight?",
+      "I brought my lucky socks. Both pairs.",
+      "Who’s ready to witness history?"
     ],
     "rattled": [
-      "I’d like to change my lucky shirt."
+      "I’d like to change my lucky shirt.",
+      "Has anyone seen my rabbit’s foot?",
+      "I’m running out of things to cross."
     ],
     "streak": [
-      "I haven’t missed a payday in a while."
+      "I haven’t missed a payday in a while.",
+      "I’d bottle this luck if I could.",
+      "Keep the camera rolling!"
+    ],
+    "hold": [
+      "{score} stood up! I never doubted it. Much.",
+      "I spent that whole last round holding my breath.",
+      "Everyone got a shot and I’m still standing!",
+      "Turns out I can bank after all."
+    ],
+    "steal": [
+      "That’s why you save a seat for the wild card.",
+      "I’d like to thank whoever gave me one more turn.",
+      "Straight past the finish line into first!",
+      "My last turn deserves its own parade."
+    ],
+    "close": [
+      "{margin} points to spare. Positively lavish!",
+      "The luckiest whisker in the business.",
+      "I had that much room the whole time. Honest."
     ]
   },
   "marta": {
     "boast": [
       "I’ll risk it. For science.",
-      "I like my odds enough to put points on it."
+      "I like my odds enough to put points on it.",
+      "I’ll volunteer for the risky experiment.",
+      "Let’s see if the theory holds."
     ],
     "bust": [
       "The regression line just went straight to the floor.",
       "I have formally withdrawn my thesis on winning.",
-      "That goes in the appendix."
+      "That goes in the appendix.",
+      "I left a minus sign out somewhere.",
+      "Let’s call this a teaching moment."
     ],
     "tease": [
       "Hypothesis rejected. Unfortunately for your ego.",
-      "A remarkably short experiment."
+      "A remarkably short experiment.",
+      "Your forecast needs a footnote.",
+      "Such a confident prediction, too."
     ],
     "lead": [
       "Careful, the odds are already shifting.",
@@ -302,44 +463,83 @@
     ],
     "final": [
       "One last outlier is all I need.",
-      "The curve demands a dramatic conclusion."
+      "The curve demands a dramatic conclusion.",
+      "I need the very end of the bell curve.",
+      "The target is clear. The outcome less so.",
+      "This is where I start rooting for outliers."
     ],
     "win": [
       "Class dismissed. The answer was always me.",
       "I rest my case, and also my dice.",
-      "I’ll send you all the spreadsheet."
+      "I’ll send you all the spreadsheet.",
+      "The answer is {score}. Show your working.",
+      "You may now turn over your scorecards."
     ],
     "tie": [
-      "We all share the Nobel equally then."
+      "We all share the Nobel equally then.",
+      "Identical results! Reproducible science at last.",
+      "Joint authorship seems appropriate.",
+      "Full marks all round at the top.",
+      "A tie at {score}. Beautiful symmetry.",
+      "At last, a use for the equals sign."
     ],
     "reply": [
       "A dare! How wonderfully unscientific.",
       "Challenge accepted. The data shall judge."
     ],
     "hello": [
-      "Welcome. I brought graph paper."
+      "Welcome. I brought graph paper.",
+      "Good evening. Pencils ready?",
+      "I promise there’s no written exam."
     ],
     "rattled": [
-      "I may need a larger error margin."
+      "I may need a larger error margin.",
+      "I’d like a second opinion.",
+      "My confidence interval just got wider."
     ],
     "streak": [
-      "A rather pleasing sequence of positive returns."
+      "A rather pleasing sequence of positive returns.",
+      "I’m beginning to suspect a pattern.",
+      "That’s a trend worth plotting."
+    ],
+    "hold": [
+      "{score} survived peer review.",
+      "Everyone tested the hypothesis. It held.",
+      "I set the upper bound rather well.",
+      "Thank you for independently confirming my result."
+    ],
+    "steal": [
+      "A late correction to the standings.",
+      "My favourite part of a graph is the sudden spike.",
+      "I’d like to submit a revised maximum of {score}.",
+      "That final data point changed the conclusion."
+    ],
+    "close": [
+      "A margin of {margin}. Please keep all significant digits.",
+      "Rounding would have been a terrible idea.",
+      "I checked twice. We really were that close."
     ]
   },
   "sixten": {
     "boast": [
       "This pot has my name written all over it.",
-      "Seen this roll a hundred times. Easy."
+      "Seen this roll a hundred times. Easy.",
+      "This next bit’s an old league trick.",
+      "Still some spring in this arm."
     ],
     "bust": [
       "Well, that was certainly one way to lose it.",
       "I have made worse decisions on a Monday morning.",
-      "Well. Seen that one too."
+      "Well. Seen that one too.",
+      "I felt that in the knees.",
+      "There’s a dent in the table from the last time."
     ],
     "tease": [
       "Those were some very loud words for a quiet bust.",
       "Bold talk. Even bolder dice.",
-      "Heard that one back in ’82. Same ending."
+      "Heard that one back in ’82. Same ending.",
+      "That speech used to work on wooden dice.",
+      "Better luck with the quiet approach."
     ],
     "lead": [
       "So much for that comfortable view from the top.",
@@ -359,42 +559,80 @@
       "A big pile means nothing until the game ends."
     ],
     "final": [
-      "Nothing to lose and decades of practice behind me."
+      "Nothing to lose and decades of practice behind me.",
+      "I’ve chased bigger scores in worse light.",
+      "One last shift for the old hands.",
+      "Still a bit of daylight left."
     ],
     "win": [
       "I will be here next year if anyone wants to try again.",
       "Same board, same result, same grumpy champion.",
-      "Chalk one up for the old guard."
+      "Chalk one up for the old guard.",
+      "Put {score} in the old ledger.",
+      "I suppose retirement can wait."
     ],
     "tie": [
       "A tie means the dice respect us all equally.",
-      "First place looks very crowded but I enjoy the view."
+      "First place looks very crowded but I enjoy the view.",
+      "Haven’t shared a cup since the league days.",
+      "Good company at the top this year.",
+      "Same score. Shake on it.",
+      "They’ll have to engrave that cup in smaller letters."
     ],
     "reply": [
       "You think I need proving after all these years?"
     ],
     "hello": [
-      "Evening. Same old dice?"
+      "Evening. Same old dice?",
+      "Pull up a stool.",
+      "Afternoon. Let’s see what you’ve got."
     ],
     "rattled": [
-      "I’ve had better luck fishing in a bucket."
+      "I’ve had better luck fishing in a bucket.",
+      "Might be time to change chairs.",
+      "I’ve sat through colder spells."
     ],
     "streak": [
-      "Still got it in these old hands."
+      "Still got it in these old hands.",
+      "Hands remember what the head forgets.",
+      "Getting a bit of the old rhythm back."
+    ],
+    "hold": [
+      "Set a mark and make ’em chase it. Still works.",
+      "{score} did the job.",
+      "Longest wait since the county finals.",
+      "Held up better than my knees."
+    ],
+    "steal": [
+      "Been saving that finish for years.",
+      "They used to call that the late train.",
+      "Still had a turn in these hands.",
+      "Caught you on the home stretch."
+    ],
+    "close": [
+      "Won by {margin}. Had closer shaves.",
+      "That took a year off me.",
+      "A whisker’s enough in my book."
     ]
   },
   "lillan": {
     "boast": [
       "Watch this — I was born for this roll.",
-      "I practised this bit!"
+      "I practised this bit!",
+      "Pretty sure this is the advanced bit.",
+      "I’m ready for the big trick!"
     ],
     "bust": [
       "I've seen better rolls from a sleeping cat.",
-      "I’m erasing that one."
+      "I’m erasing that one.",
+      "That looked easier in my head.",
+      "Can I get partial credit?"
     ],
     "tease": [
       "All that confidence and gravity said no.",
-      "Was that on purpose?"
+      "Was that on purpose?",
+      "Should I cross that tip out?",
+      "I was just about to copy you!"
     ],
     "lead": [
       "New leader in town — try not to get lost."
@@ -414,41 +652,79 @@
       "That's a lot of points and I'm grinning."
     ],
     "final": [
-      "Nothing to lose now — let the dice fly."
+      "Nothing to lose now — let the dice fly.",
+      "I know this part! I have to catch up.",
+      "Last chance to show what I’ve learned.",
+      "Okay, deep breath. Big points."
     ],
     "win": [
       "Told you I was worth watching from day one.",
-      "Can I teach the next class?"
+      "Can I teach the next class?",
+      "I’m framing that {score}.",
+      "Can we play again before I forget how?"
     ],
     "tie": [
       "Shared first place — I'll allow it this time.",
-      "Great minds roll alike, glad we tied."
+      "Great minds roll alike, glad we tied.",
+      "Can we both sign the scorecard?",
+      "I got the same answer as you!",
+      "First place AND a study buddy!",
+      "Matching scores! Can I take a picture?"
     ],
     "reply": [
       "Buckle up — this will be educational."
     ],
     "hello": [
-      "Hi! Mind if I take notes?"
+      "Hi! Mind if I take notes?",
+      "I’ve been practising!",
+      "Hi! Who wants to show me a trick?"
     ],
     "rattled": [
-      "Is there a chapter on recovering from this?"
+      "Is there a chapter on recovering from this?",
+      "I’m checking my notes again.",
+      "Is it normal to forget how to roll?"
     ],
     "streak": [
-      "Hey, I think I’m getting the hang of it!"
+      "Hey, I think I’m getting the hang of it!",
+      "I’m giving myself a gold star for this run.",
+      "Look, I can do it more than once!"
+    ],
+    "hold": [
+      "I thought someone would catch me for sure!",
+      "I kept checking. {score} really held!",
+      "Did I just defend first place?",
+      "I’m writing down exactly how I did that."
+    ],
+    "steal": [
+      "Wait, I can win on my last turn? I just did!",
+      "I was chasing you and then I looked down!",
+      "That last turn is going in my scrapbook.",
+      "I finally got to do the dramatic bit!"
+    ],
+    "close": [
+      "{margin} points! I’m so glad we counted everything.",
+      "I almost congratulated you first!",
+      "My hands are still shaking."
     ]
   },
   "lasse": {
     "boast": [
       "Destiny called, I said hold on.",
-      "Look, no brakes!"
+      "Look, no brakes!",
+      "I’m taking the jump.",
+      "Plenty of room to land this."
     ],
     "bust": [
       "Well that aged like milk in the sun.",
-      "Missed the landing."
+      "Missed the landing.",
+      "I may have clipped the barrier.",
+      "I meant to do the first half."
     ],
     "tease": [
       "Gravity is a harsh and honest coach.",
-      "Lovely takeoff. Shame about the landing."
+      "Lovely takeoff. Shame about the landing.",
+      "Big revs. Didn’t leave the driveway.",
+      "You forgot the parachute."
     ],
     "lead": [
       "New management in town, adapt quickly."
@@ -469,27 +745,60 @@
       "Locked it in, but I am not done."
     ],
     "final": [
-      "Nothing to lose means everything to gain."
+      "Nothing to lose means everything to gain.",
+      "Time to floor it.",
+      "One last shot at the overtake.",
+      "I can see the finish line. Hang on!"
     ],
     "win": [
       "You're welcome for the masterclass.",
       "Told you I was the main event.",
-      "And the crowd goes wild!"
+      "And the crowd goes wild!",
+      "That’s {score} on the speedometer.",
+      "I’ll take my victory lap standing up."
     ],
     "tie": [
-      "A tie? We are all legends here."
+      "A tie? We are all legends here.",
+      "Dead heat! Let’s run it again.",
+      "Side by side across the line.",
+      "Shared podium. Mind the elbows.",
+      "Check the photo. We crossed together!",
+      "We’re going to need a tandem victory lap."
     ],
     "reply": [
       "You want a show? That was a trailer."
     ],
     "hello": [
-      "Who’s up for a little danger?"
+      "Who’s up for a little danger?",
+      "Buckle up, friends.",
+      "Who’s riding shotgun?"
     ],
     "rattled": [
-      "Maybe I should’ve worn a helmet."
+      "Maybe I should’ve worn a helmet.",
+      "Might take this corner a little wider.",
+      "Where did I put the spare wheel?"
     ],
     "streak": [
-      "That’s a lot of clean landings in a row."
+      "That’s a lot of clean landings in a row.",
+      "Smooth road all the way so far.",
+      "Getting faster every lap."
+    ],
+    "hold": [
+      "I parked it at {score} and watched the chase.",
+      "That was a long look in the rear-view mirror.",
+      "Beat you to the line and stayed there.",
+      "I think I wore a groove in the brakes waiting."
+    ],
+    "steal": [
+      "Overtake on the last bend!",
+      "You gave me just enough runway.",
+      "I came flying through at {score}.",
+      "That’s how you finish a chase."
+    ],
+    "close": [
+      "{margin} points! Almost traded paint there.",
+      "Photo finish. Get my good side.",
+      "Won by a shoelace!"
     ]
   }
 }
