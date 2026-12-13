@@ -779,7 +779,7 @@
         final_turns_remaining: g.final_turns_remaining } };
       if (["roll", "bonus_reroll", "bonus_offer", "bust"].includes(kind)) ev.faces = g.available_indices.map((i) => g.dice[i]);
       if (kind === "keep") ev.faces = data.indices.map((i) => g.dice[i]);
-      if (kind === "bust") ev.turn = g.turns_completed + 1;
+      if (kind === "bust" || kind === "bank") ev.turn = g.turns_completed + 1;
       this.events.push(ev);
       if (this.events.length > MAX_LOG) this.events.splice(0, this.events.length - MAX_LOG);
     }
@@ -878,7 +878,7 @@
         const bot = this.bots[ev.player];
         if (!bot?.react) continue;
         try {
-          const comment = await bot.react(ev.lost);
+          const comment = await bot.react(ev, this.players, this.chat, this.events);
           if (comment) ev.chat = this.say(ev.player, ev.turn, comment, true);
         } catch { /* Optional speech cannot interrupt play. */ }
       }
@@ -904,7 +904,7 @@
         }
         if (bank) choices.push(bank);
         try {
-          const answer = await bot.decide(g, this.players, choices, this.chat);
+          const answer = await bot.decide(g, this.players, choices, this.chat, this.events);
           action = choices[answer.move].action;
           comment = answer.comment;
         } catch {
