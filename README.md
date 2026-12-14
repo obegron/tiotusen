@@ -20,7 +20,7 @@ Open **On-device chat · Beta** and load Qwen. Keep bot banter on. All eight bui
 
 Name a bot to choose who answers. Unnamed messages rotate through the built-in bots. Common follow-up questions stay with the previous speaker. Your message takes priority over an automatic exchange. Replies run in the background and can take several seconds. If you refresh mid-game, use the same control above Table talk to load Qwen again.
 
-Phones use CPU inference with small batches. The game tests a short reply before showing **Ready**. If generation fails, use **Retry Qwen on CPU** above the chat. The loader reuses the model when it is still cached.
+The game checks for WebGPU and tests a short reply before showing **Ready (GPU)** or **Ready (CPU)**. GPU startup failures automatically retry on CPU with the same model. Select **Use CPU only** before loading to skip the GPU check. If generation fails, use **Retry Qwen on CPU** above the chat. The loader reuses the model when it is still cached.
 
 The optional download uses Qwen 2.5 1.5B Instruct Q4_K_M (1.12 GB from Hugging Face) and the pinned wllama 4.0.0 runtime from jsDelivr. The local gym preview serves both from disk. Loading requires a browser with WebAssembly and enough memory and browser storage. Turn off Qwen in the lobby to release it, or reload the page. The browser may keep a cached copy. Clearing all site data also deletes saved games and records.
 

@@ -296,7 +296,7 @@
       : localAI ? "Saved in this browser and shared with local AI."
       : window.TioTalk?.ready ? "Local Qwen · Name a bot or let them take turns."
       : "Offline replies · Try saying hello or daring a bot.";
-    $("#chat-panel h2").textContent = localAI && store.get("localAI", {}).talk === false ? "AI players" : "Table talk";
+    $("#chat-panel h2").textContent = window.TioTalk?.ready ? "Table talk · " + window.TioTalk.backend : localAI && store.get("localAI", {}).talk === false ? "AI players" : "Table talk";
     if (st.can_chat && window.TioTalk && !window.TioTalk.ready && st.config.banter !== "off") {
       $("#chat-panel h2").after($("#qwen"));
     }
@@ -1087,6 +1087,7 @@
 
     window.TioTalk?.setup(() => {
       if (S?.can_chat) {
+        $("#chat-panel h2").textContent = "Table talk · " + window.TioTalk.backend;
         $("#chat-feedback").textContent = "";
         autoChat([], null, true);
       }

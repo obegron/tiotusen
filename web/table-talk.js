@@ -13,8 +13,35 @@
   };
   let llm, loading, pending, wasmURL;
   let generation = Promise.resolve();
-  let cpu = /Android|iPhone|iPad|iPod|Mobile/i.test(globalThis.navigator?.userAgent || "") ||
-    (globalThis.navigator?.maxTouchPoints > 1 && globalThis.navigator?.platform === "MacIntel");
+  let cpu = true;
+
+  async function bounded(task, ms, signal) {
+    signal.throwIfAborted();
+    let timer, abort;
+    try {
+      return await Promise.race([task, new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error("GPU timed out")), ms);
+        abort = () => reject(signal.reason);
+        signal.addEventListener("abort", abort, {once:true});
+      })]);
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", abort);
+    }
+  }
+
+  async function gpuAvailable(signal, gpu = globalThis.navigator?.gpu) {
+    try {
+      if (!gpu?.requestAdapter) return false;
+      const adapter = await bounded(gpu.requestAdapter(), 4000, signal);
+      const info = adapter?.info;
+      return !!adapter && !adapter.isFallbackAdapter && !info?.isFallbackAdapter &&
+        !/swiftshader|llvmpipe/i.test([info?.architecture, info?.description].join(" "));
+    } catch {
+      signal.throwIfAborted();
+      return false;
+    }
+  }
 
   function options(cpuOnly) {
     // One reply at a time. Small prompt batches limit temporary allocations.
@@ -153,27 +180,67 @@
     return URL.createObjectURL(await res.blob());
   }
 
-  async function load(signal, status) {
+  async function startEngine(Wllama, weights, tryGPU, signal, status) {
+    // The pinned runtime can silently choose CPU even when an adapter exists.
+    let offloaded = false;
+    const logger = {};
+    for (const level of ["debug","log","warn","error"]) {
+      logger[level] = (...args) => {
+        if (args.some(arg => typeof arg === "string" && /offloaded [1-9]\d*\/\d+ layers to GPU/i.test(arg))) {
+          offloaded = true;
+        }
+        console[level](...args);
+      };
+    }
+    const engine = new Wllama({default:wasmURL}, {logger});
+    try {
+      status(tryGPU ? "Starting Qwen with WebGPU…" : "Starting Qwen on CPU…");
+      const init = engine.loadModel(weights, options(!tryGPU));
+      if (tryGPU) await bounded(init, 60000, signal);
+      else await init;
+      signal.throwIfAborted();
+      const gpu = tryGPU && offloaded;
+      status("Testing a " + (gpu ? "GPU" : "CPU") + " reply…");
+      const test = complete(engine, [{role:"user", content:"Reply with just the word Hello."}], signal, 4);
+      const check = tryGPU ? await bounded(test, 30000, signal) : await test;
+      if (!check.message.content.trim()) throw Error("Empty test reply");
+      return {engine, gpu};
+    } catch (e) {
+      await engine.exit().catch(err => console.warn("Qwen shutdown", err));
+      throw e;
+    }
+  }
+
+  async function boot(Wllama, weights, tryGPU, signal, status) {
+    if (tryGPU) {
+      try { return await startEngine(Wllama, weights, true, signal, status); }
+      catch (e) {
+        signal.throwIfAborted();
+        console.warn("WebGPU startup failed, retrying on CPU", e);
+      }
+    }
+    signal.throwIfAborted();
+    return startEngine(Wllama, weights, false, signal, status);
+  }
+
+  async function load(signal, status, forceCPU) {
     const js = await asset("index.js", "Biw/uqJm3qPumRxpnBdsIc8i5xmbDKxkgRgrhwj8cDs=", signal);
-    let engine;
-    let testing = false;
     try {
       const { Wllama } = await import(js);
       wasmURL = await asset("wasm/wllama.wasm", "sBJDahAe3oyHfy0mZEwxgUKdT7jaT9kMNWEQ2Gv9dKY=", signal);
-      engine = new Wllama({default:wasmURL});
-      await engine.loadModelFromUrl(model, {...options(cpu), signal,
+      // Resolve the cached model once, outside the backend retry loop.
+      const manager = new Wllama({default:wasmURL}).modelManager;
+      const weights = await manager.getModelOrDownload({url:model}, {signal,
         progressCallback: ({loaded,total}) => {
-          status(loaded >= total && total ? "Starting Qwen…" : "Loading Qwen · " + Math.floor(loaded / 1e6) + " MB");
+          status(loaded >= total && total ? "Preparing Qwen…" : "Loading Qwen · " + Math.floor(loaded / 1e6) + " MB");
         }});
-      testing = true;
-      status("Testing a " + (cpu ? "CPU " : "") + "reply…");
-      const check = await complete(engine, [{role:"user", content:"Reply with just the word Hello."}], signal, 4);
-      if (!check.message.content.trim()) throw Error("Empty test reply");
-      llm = engine;
+      status("Checking WebGPU…");
+      const tryGPU = !forceCPU && !!WebAssembly.Suspending && await gpuAvailable(signal);
+      const result = await boot(Wllama, weights, tryGPU, signal, status);
+      cpu = !result.gpu;
+      llm = result.engine;
     } catch (e) {
-      await engine?.exit();
       if (wasmURL) URL.revokeObjectURL(wasmURL);
-      if (testing) throw Error("Test reply failed · " + diagnostic(e));
       throw e;
     } finally { URL.revokeObjectURL(js); }
   }
@@ -209,11 +276,13 @@
     const button = document.querySelector("#qwen-load");
     button.disabled = true;
     const panel = document.querySelector("#qwen");
+    document.querySelector("#chat-panel h2").textContent = "Table talk";
     document.querySelector("#chat-panel h2").after(panel);
     panel.open = true;
     document.querySelector("#qwen-info").textContent =
-      "Reply failed (" + (cpu ? "CPU" : "auto") + ") · " + diagnostic(error);
-    cpu = true;
+      "Reply failed (" + (cpu ? "CPU" : "GPU") + ") · " + diagnostic(error);
+    document.querySelector("#qwen-cpu").checked = true;
+    document.querySelector("#qwen-cpu").disabled = false;
     try { await old?.exit(); }
     catch (e) { console.warn("Qwen shutdown", e); }
     finally {
@@ -226,8 +295,11 @@
   function setup(onReady) {
     const button = document.querySelector("#qwen-load"), label = document.querySelector("#qwen-info");
     const status = text => label.textContent = text;
+    const forceCPU = document.querySelector("#qwen-cpu");
+    forceCPU.onchange = () => start();
     const start = () => {
       button.disabled = false;
+      forceCPU.disabled = false;
       button.textContent = preview ? "Load local Qwen" : "Load Qwen · 1.12 GB";
     };
     start();
@@ -241,32 +313,35 @@
         button.disabled = true;
         await old.exit();
         URL.revokeObjectURL(wasmURL);
+        if (document.querySelector("#table").contains(button)) document.querySelector("#chat-panel h2").textContent = "Table talk";
         status("Qwen is off. Cached files stay in browser storage.");
         start();
         return;
       }
       loading = new AbortController();
+      forceCPU.disabled = true;
       status("Preparing local chat…");
       button.textContent = "Cancel";
       try {
-        await load(loading.signal, status);
-        status("Ready" + (cpu ? " (CPU)" : "") + " · Built-in bots will chat on their own. Choose Lively for more.");
+        await load(loading.signal, status, forceCPU.checked);
+        status("Ready" + (cpu ? " (CPU)" : " (GPU)") + " · Built-in bots will chat on their own. Choose Lively for more.");
         button.textContent = "Turn off Qwen";
         if (document.querySelector("#table").contains(button)) document.querySelector("#qwen").open = false;
         onReady?.();
         if (document.querySelector("#banter").value === "off") document.querySelector("#banter").value = "normal";
       } catch (e) {
         if (!loading.signal.aborted) console.warn("Qwen unavailable", e);
-        status(loading.signal.aborted ? "Cancelled." : "Couldn’t start Qwen (" + (cpu ? "CPU" : "auto") + ") · " + diagnostic(e));
+        status(loading.signal.aborted ? "Cancelled." : "Couldn’t start Qwen (" + (forceCPU.checked ? "CPU" : "auto") + ") · " + diagnostic(e));
         start();
         if (!loading.signal.aborted) {
-          cpu = true;
+          forceCPU.checked = true;
           button.textContent = "Retry Qwen on CPU";
         }
       } finally { loading = null; }
     };
   }
-  globalThis.TioTalk = {setup, options, complete, diagnostic, resetAfterFailure, choose, history, prompt, automatic, reaction, reply, cleanReply, cancel,
+  globalThis.TioTalk = {setup, options, complete, gpuAvailable, boot, diagnostic, resetAfterFailure, choose, history, prompt, automatic, reaction, reply, cleanReply, cancel,
     get ready() { return !!llm; },
+    get backend() { return llm ? (cpu ? "CPU" : "GPU") : ""; },
     begin() { cancel(); pending = new AbortController(); return pending.signal; }};
 })();

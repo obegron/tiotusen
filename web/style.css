@@ -721,3 +721,5 @@ img[src$="ada.svg#custom-ai"] { filter: hue-rotate(48deg); }
 
 #qwen-info { display: block; line-height: 1.4; margin: 6px 0; }
 #qwen-load { display: block; width: 100%; min-height: 44px; margin-bottom: 6px; }
+
+#qwen-cpu { width: 18px; height: 18px; vertical-align: middle; }
