@@ -1117,6 +1117,16 @@
         return { ok: true };
       }
       if (method === "GET" && !sub) return s.state(true);
+      if (method === "POST" && sub === "chat-reply") {
+        const {seat, comment, turn} = body;
+        if (!s.canChat() || !PERSONAS.some(p => p.id === s.players[seat]?.persona_id) ||
+            !Number.isInteger(seat) || typeof comment !== "string" || !comment.trim() || comment.length > 180 ||
+            !Number.isInteger(turn) || turn < 1 || turn > s.game.turns_completed + 1 ||
+            s.chat.slice(-10).some(m => m.comment === comment)) return {};
+        const chat = Object.assign(s.say(seat, turn, comment), {generated:true, automatic:!!body.automatic, to:body.to});
+        persist(s);
+        return {chat};
+      }
       if (method === "POST" && (sub === "chat" || sub === "last-word")) {
         const chat = sub === "last-word" ? s.lastWord(body.seat, body.comment, true) : s.humanChat(body.seat, body.comment);
         persist(s);

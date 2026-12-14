@@ -257,12 +257,14 @@
   function showLobby() {
     botLoopToken++;
     window.TioAI?.cancel();
+    window.TioTalk?.cancel();
     busy = false;
     S = null;
     store.del("game");
     try { history.replaceState(null, "", location.pathname); } catch { /* ignore */ }
     $("#gameover").hidden = true;
     $("#table").hidden = true;
+    if (window.TioTalk) $("#ai-open").before($("#qwen"));
     $("#lobby").hidden = false;
     $("#stats-btn").hidden = false;
     $("#leave-btn").hidden = true;
@@ -272,6 +274,7 @@
 
   // ================================================================ TABLE
   function enterGame(st) {
+    window.TioTalk?.cancel();
     S = st;
     window.TioRecords.track(store, st, st.log || []);
     store.set("game", st.id);
@@ -291,8 +294,12 @@
     $("#chat-form").classList.toggle("cloud-chat", remote);
     $("#chat-form .muted").textContent = remote ? "Messages may be sent to OpenRouter and its providers."
       : localAI ? "Saved in this browser and shared with local AI."
+      : window.TioTalk?.ready ? "Local Qwen · Name a bot or let them take turns."
       : "Offline replies · Try saying hello or daring a bot.";
     $("#chat-panel h2").textContent = localAI && store.get("localAI", {}).talk === false ? "AI players" : "Table talk";
+    if (st.can_chat && window.TioTalk && !window.TioTalk.ready && st.config.banter !== "off") {
+      $("#chat-panel h2").after($("#qwen"));
+    }
     setupChat(st);
     $("#chat").replaceChildren();
     $("#chat-status").textContent = "";
@@ -303,6 +310,7 @@
     buildPlayers();
     for (const ev of st.log || []) appendLog(ev);
     renderAll();
+    if (st.is_human_turn) autoChat([], null, true);
     runBots();
   }
 
@@ -605,6 +613,7 @@
       appendChat(chat);
       if (input.value.trim() === comment) input.value = "";
       feedback.textContent = "";
+      if (window.TioTalk?.ready) void answerChat(chat);
     } catch (e) {
       if (S?.id === id) feedback.textContent = e.message;
     } finally {
@@ -612,7 +621,62 @@
     }
   }
 
-  function appendChat({ seat, turn, comment, bust, human, winner, mood, replyTo }) {
+  let chatJob;
+  function autoChat(events, remark, opening = false) {
+    if ((chatJob && !chatJob.aborted) || !window.TioTalk?.ready || !S?.can_chat) return;
+    if (opening || remark || events.some(e => e.type === "bank" || e.type === "bust" || e.hot_dice)) {
+      void answerChat(null, {events, remark, opening});
+    }
+  }
+
+  async function answerChat(ask, trigger) {
+    const talk = window.TioTalk, id = S.id, signal = talk.begin();
+    chatJob = signal;
+    const feedback = $("#chat-feedback");
+    const active = () => !signal.aborted && S?.id === id && !S.terminal;
+    try {
+      const st = await api("GET", "games/" + id);
+      if (!active() || st.terminal) return;
+      let plan;
+      if (ask) {
+        const previous = st.chat.slice(0, st.chat.findLastIndex(m => m.human));
+        const bot = talk.choose(st, ask, previous);
+        if (bot) plan = {bot, turn:ask.turn, messages:talk.prompt(st, bot.seat, ask, previous)};
+      } else {
+        plan = talk.automatic(st, trigger.events, trigger.remark, trigger.opening);
+      }
+      // At most one response to the original turn comment, never a reply chain.
+      for (let i = 0; plan && i < 2; i++) {
+        const {bot, turn, messages} = plan;
+        feedback.textContent = bot.name + " is typing…";
+        const comment = await talk.reply(messages, signal);
+        if (!active()) return;
+        feedback.textContent = "";
+        if (!ask && S.turns_completed > turn + 1) return;
+        const { chat } = await api("POST", "games/" + id + "/chat-reply",
+          {seat:bot.seat, turn, comment, automatic:!ask, to:ask?.seat});
+        if (!active()) return;
+        if (!chat) {
+          if (ask) feedback.textContent = "No new reply this time.";
+          return;
+        }
+        appendChat(chat);
+        if (!plan.followUp || S.turns_completed > turn) return;
+        st.chat.push(chat);
+        plan = talk.reaction(st, chat);
+      }
+    } catch (e) {
+      if (active()) {
+        feedback.textContent = "Local chat unavailable. Regular banter is still on.";
+        console.warn("Local chat", e);
+      }
+    } finally {
+      if (chatJob === signal) chatJob = null;
+    }
+  }
+
+  function appendChat({ seat, turn, comment, bust, human, winner, mood, replyTo, generated }) {
+    if (generated) mood = "Local Qwen";
     const list = $("#chat");
     const follow = list.scrollHeight - list.scrollTop - list.clientHeight < 24;
     const p = seat === null ? { name: "Spectator", avatar_url: "avatars/human.svg" } : player(seat);
@@ -749,6 +813,7 @@
         await animateEvents(res.events, f, token);
         if (token !== botLoopToken) return;
         S = res.state;
+        autoChat(res.events, step.chat);
         if (f > 0 && !step.roll) clearBubbles();
         renderSnapshot(tableFromState(S), {});
       }
@@ -810,6 +875,7 @@
       await animateEvents(res.events, humanFactor(), token);
       if (token !== botLoopToken) return;
       S = res.state;
+      autoChat(res.events);
       busy = false;
       renderAll();
       runBots();
@@ -1015,6 +1081,9 @@
     think.addEventListener("change", () => { settings.think = think.checked; store.set("think", think.checked); if (!think.checked) clearBubbles(); });
     hints.addEventListener("change", () => { settings.hints = hints.checked; store.set("hints", hints.checked); if (!hints.checked) hint = null; if (S) renderAll(); });
 
+    window.TioTalk?.setup(() => {
+      if (S?.can_chat) autoChat([], null, true);
+    });
     $("#human-count").addEventListener("change", setupHumans);
     $("#banter").value = store.get("banter", "normal");
     $("#seat").value = store.get("seat", "random");

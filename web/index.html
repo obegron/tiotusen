@@ -78,6 +78,13 @@
               <option value="lively">Lively</option>
             </select>
           </label>
+          <!-- Web AI start -->
+          <details class="field" id="qwen">
+            <summary>On-device chat · Beta</summary>
+            <span class="muted tiny" id="qwen-info" role="status">Built-in bots chat on their own and reply to you. Loads Qwen 2.5 1.5B from Hugging Face and the runtime from jsDelivr. Uses browser storage. Keep bot banter on.</span>
+            <button type="button" class="btn secondary small" id="qwen-load">Load Qwen · 1.12 GB</button>
+          </details>
+          <!-- Web AI end -->
           <button type="button" class="btn secondary" id="ai-open" hidden>AI players</button>
           <details class="field">
             <summary>Advanced</summary>
@@ -287,6 +294,7 @@
   <script src="v32.js"></script>
   <script src="local-ai.js"></script>
   <script src="ai-settings.js"></script>
+  <script src="table-talk.js"></script>
   <script src="banter.js"></script>
   <script src="engine.js"></script>
   <script src="mobile.js"></script>

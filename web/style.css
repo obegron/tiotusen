@@ -718,3 +718,6 @@ img[src$="ada.svg#custom-ai"] { filter: hue-rotate(48deg); }
   .pot-value { font-size: 20px; }
   .message { font-size: 13px; }
 }
+
+#qwen-info { display: block; line-height: 1.4; margin: 6px 0; }
+#qwen-load { display: block; width: 100%; min-height: 44px; margin-bottom: 6px; }
