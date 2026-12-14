@@ -1,0 +1,48 @@
+name: TioTusen WebView GPU probe
+on:
+  push:
+    branches: ['diagnostics/webview-webgpu']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check probe script
+        run: node -e 'new Function(require("fs").readFileSync("web/webgpu-test.html","utf8").split("<script>")[1].split("</script>")[0])'
+      - name: Build offline probe with the original WebView wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+          cp web/webgpu-test.html "$RUNNER_TEMP/webgpu-test.html"
+          cp web/webgpu-test.html web/index.html
+          sed -i 's/android:label="TioTusen"/android:label="TioTusen GPU Test"/' android/AndroidManifest.xml
+          find web/models -type f ! -name v32_siv_77500.bin -delete
+          ./build.sh debug
+          apk="$(find build -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$apk"
+          aapt="$ANDROID_HOME/build-tools/35.0.0/aapt2"
+          "$aapt" dump badging "$apk" > /tmp/tiotusen-probe-badging
+          grep -F "package: name='se.tiotusen.app.debug'" /tmp/tiotusen-probe-badging
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
+          unzip -p "$apk" assets/www/index.html | cmp "$RUNNER_TEMP/webgpu-test.html" -
+          mkdir -p dist
+          cp "$apk" dist/tiotusen-webview-gpu-test.apk
+          cp "$RUNNER_TEMP/webgpu-test.html" dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tiotusen-webview-gpu-test
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
