@@ -6,6 +6,19 @@ import "../web/table-talk.js";
 import "../web/engine.js";
 
 assert.equal(TioTalk.ready, false);
+assert.equal(TioTalk.options(true).n_gpu_layers, 0);
+assert.equal(TioTalk.options(false).n_gpu_layers, undefined);
+assert.equal(TioTalk.options(true).n_parallel, 1);
+const sample = {createChatCompletion: async ({max_tokens}) => {
+  assert.equal(max_tokens, 4);
+  return {choices:[{message:{content:"Hello"}}]};
+}};
+const probe = new AbortController();
+assert.equal((await TioTalk.complete(sample, [], probe.signal, 4)).message.content, "Hello");
+await assert.rejects(TioTalk.complete({createChatCompletion:async () => ({})}, [], probe.signal, 4), /no message/);
+probe.abort();
+await assert.rejects(TioTalk.complete(sample, [], probe.signal, 4), {name:"AbortError"});
+assert.equal(TioTalk.diagnostic(new TypeError("no GPU")), "TypeError · no GPU");
 TioLocal.setLoader(async (path, binary) => {
   const b = readFileSync(new URL("../web/" + path, import.meta.url));
   return binary ? b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) : JSON.parse(b);

@@ -632,6 +632,7 @@
   async function answerChat(ask, trigger) {
     const talk = window.TioTalk, id = S.id, signal = talk.begin();
     chatJob = signal;
+    let generating = false;
     const feedback = $("#chat-feedback");
     const active = () => !signal.aborted && S?.id === id && !S.terminal;
     try {
@@ -649,7 +650,9 @@
       for (let i = 0; plan && i < 2; i++) {
         const {bot, turn, messages} = plan;
         feedback.textContent = bot.name + " is typing…";
+        generating = true;
         const comment = await talk.reply(messages, signal);
+        generating = false;
         if (!active()) return;
         feedback.textContent = "";
         if (!ask && S.turns_completed > turn + 1) return;
@@ -667,7 +670,8 @@
       }
     } catch (e) {
       if (active()) {
-        feedback.textContent = "Local chat unavailable. Regular banter is still on.";
+        feedback.textContent = generating ? "Regular banter is still on." : "Chat error · " + talk.diagnostic(e);
+        if (generating) await talk.resetAfterFailure(e);
         console.warn("Local chat", e);
       }
     } finally {
@@ -1082,7 +1086,10 @@
     hints.addEventListener("change", () => { settings.hints = hints.checked; store.set("hints", hints.checked); if (!hints.checked) hint = null; if (S) renderAll(); });
 
     window.TioTalk?.setup(() => {
-      if (S?.can_chat) autoChat([], null, true);
+      if (S?.can_chat) {
+        $("#chat-feedback").textContent = "";
+        autoChat([], null, true);
+      }
     });
     $("#human-count").addEventListener("change", setupHumans);
     $("#banter").value = store.get("banter", "normal");

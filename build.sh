@@ -18,7 +18,7 @@ mkdir -p "$work/assets" "$work/classes"
 cp -R web "$work/assets/www"
 # Keep the optional browser challenger out of the offline Android bundle.
 mv "$work/assets/www/"{table-talk.js,local-ai.js,ai-settings.js,v32.js,models/v32_siv_77500.bin,avatars/v32.svg} "$work/"
-sed -i '/src="table-talk.js"/d; /src="v32.js"/d; /src="local-ai.js"/d; /src="ai-settings.js"/d; /id="ai-open"/d; /Web AI start/,/Web AI end/d' "$work/assets/www/index.html"
+sed -i '/src="table-talk.js/d; /src="v32.js"/d; /src="local-ai.js"/d; /src="ai-settings.js"/d; /id="ai-open"/d; /Web AI start/,/Web AI end/d' "$work/assets/www/index.html"
 "$bt/aapt2" compile --dir android/res -o "$work/res.zip"
 args=()
 if [[ $mode == debug ]]; then

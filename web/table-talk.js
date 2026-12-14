@@ -13,6 +13,30 @@
   };
   let llm, loading, pending, wasmURL;
   let generation = Promise.resolve();
+  let cpu = /Android|iPhone|iPad|iPod|Mobile/i.test(globalThis.navigator?.userAgent || "") ||
+    (globalThis.navigator?.maxTouchPoints > 1 && globalThis.navigator?.platform === "MacIntel");
+
+  function options(cpuOnly) {
+    // One reply at a time. Small prompt batches limit temporary allocations.
+    return { n_ctx:1024, n_parallel:1, n_batch:128, n_ubatch:64, n_threads:4,
+      ...(cpuOnly ? {n_gpu_layers:0} : {}) };
+  }
+
+  function diagnostic(error) {
+    const message = String(error?.message || error || "Unknown error").replace(/\s+/g, " ").slice(0, 130);
+    return (error?.name && error.name !== "Error" ? error.name + " · " : "") + message;
+  }
+
+  async function complete(engine, messages, signal, maxTokens) {
+    signal.throwIfAborted();
+    const result = await engine.createChatCompletion({messages, max_tokens:maxTokens, temperature:.35,
+      stop:["\n"], abortSignal:signal});
+    signal.throwIfAborted();
+    const choice = result?.choices?.[0];
+    if (typeof choice?.message?.content !== "string") throw Error("Qwen returned no message");
+    return choice;
+  }
+
   const words = s => new Set(s.toLowerCase().match(/[a-z]+/g) || []);
 
   function history(chat, players, bot, ask) {
@@ -132,19 +156,24 @@
   async function load(signal, status) {
     const js = await asset("index.js", "Biw/uqJm3qPumRxpnBdsIc8i5xmbDKxkgRgrhwj8cDs=", signal);
     let engine;
+    let testing = false;
     try {
       const { Wllama } = await import(js);
       wasmURL = await asset("wasm/wllama.wasm", "sBJDahAe3oyHfy0mZEwxgUKdT7jaT9kMNWEQ2Gv9dKY=", signal);
       engine = new Wllama({default:wasmURL});
-      await engine.loadModelFromUrl(model, {n_ctx:1024, n_threads:4, signal,
+      await engine.loadModelFromUrl(model, {...options(cpu), signal,
         progressCallback: ({loaded,total}) => {
           status(loaded >= total && total ? "Starting Qwen…" : "Loading Qwen · " + Math.floor(loaded / 1e6) + " MB");
         }});
-      signal.throwIfAborted();
+      testing = true;
+      status("Testing a " + (cpu ? "CPU " : "") + "reply…");
+      const check = await complete(engine, [{role:"user", content:"Reply with just the word Hello."}], signal, 4);
+      if (!check.message.content.trim()) throw Error("Empty test reply");
       llm = engine;
     } catch (e) {
       await engine?.exit();
       if (wasmURL) URL.revokeObjectURL(wasmURL);
+      if (testing) throw Error("Test reply failed · " + diagnostic(e));
       throw e;
     } finally { URL.revokeObjectURL(js); }
   }
@@ -165,10 +194,7 @@
     // A new human message can arrive while a previous turn is still decoding.
     const engine = llm;
     const task = generation.then(async () => {
-      signal.throwIfAborted();
-      const result = await engine.createChatCompletion({messages, max_tokens:36, temperature:.35, stop:["\n"], abortSignal:signal});
-      signal.throwIfAborted();
-      const choice = result.choices[0];
+      const choice = await complete(engine, messages, signal, 36);
       return choice.finish_reason === "length" ? null : cleanReply(choice.message.content, messages);
     });
     generation = task.catch(() => {});
@@ -176,6 +202,26 @@
   }
 
   function cancel() { pending?.abort(); }
+
+  async function resetAfterFailure(error) {
+    const old = llm;
+    llm = null;
+    const button = document.querySelector("#qwen-load");
+    button.disabled = true;
+    const panel = document.querySelector("#qwen");
+    document.querySelector("#chat-panel h2").after(panel);
+    panel.open = true;
+    document.querySelector("#qwen-info").textContent =
+      "Reply failed (" + (cpu ? "CPU" : "auto") + ") · " + diagnostic(error);
+    cpu = true;
+    try { await old?.exit(); }
+    catch (e) { console.warn("Qwen shutdown", e); }
+    finally {
+      URL.revokeObjectURL(wasmURL);
+      button.textContent = "Retry Qwen on CPU";
+      button.disabled = false;
+    }
+  }
 
   function setup(onReady) {
     const button = document.querySelector("#qwen-load"), label = document.querySelector("#qwen-info");
@@ -204,19 +250,23 @@
       button.textContent = "Cancel";
       try {
         await load(loading.signal, status);
-        status("Ready · Built-in bots will chat on their own. Choose Lively for more.");
+        status("Ready" + (cpu ? " (CPU)" : "") + " · Built-in bots will chat on their own. Choose Lively for more.");
         button.textContent = "Turn off Qwen";
         if (document.querySelector("#table").contains(button)) document.querySelector("#qwen").open = false;
         onReady?.();
         if (document.querySelector("#banter").value === "off") document.querySelector("#banter").value = "normal";
       } catch (e) {
         if (!loading.signal.aborted) console.warn("Qwen unavailable", e);
-        status(loading.signal.aborted ? "Cancelled." : "Couldn’t load Qwen. Check storage and connection. Regular banter still works.");
+        status(loading.signal.aborted ? "Cancelled." : "Couldn’t start Qwen (" + (cpu ? "CPU" : "auto") + ") · " + diagnostic(e));
         start();
+        if (!loading.signal.aborted) {
+          cpu = true;
+          button.textContent = "Retry Qwen on CPU";
+        }
       } finally { loading = null; }
     };
   }
-  globalThis.TioTalk = {setup, choose, history, prompt, automatic, reaction, reply, cleanReply, cancel,
+  globalThis.TioTalk = {setup, options, complete, diagnostic, resetAfterFailure, choose, history, prompt, automatic, reaction, reply, cleanReply, cancel,
     get ready() { return !!llm; },
     begin() { cancel(); pending = new AbortController(); return pending.signal; }};
 })();
