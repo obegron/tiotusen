@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
           cp web/webgpu-test.html "$RUNNER_TEMP/webgpu-test.html"
           cp web/webgpu-test.html web/index.html
           sed -i 's/android:label="TioTusen"/android:label="TioTusen GPU Test"/' android/AndroidManifest.xml
